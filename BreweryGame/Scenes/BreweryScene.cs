@@ -24,15 +24,12 @@ public class BreweryScene : IScene
         _player.LoadContent(content);
     }
 
-    public void Update(GameTime gameTime)
-    {
-        _player!.Update(gameTime);
-    }
+    public void Update(GameTime gameTime) => _player?.Update(gameTime);
 
     public void Draw(SpriteBatch spriteBatch)
     {
         spriteBatch.Begin(samplerState: SamplerState.PointClamp);
-        _player!.Draw(spriteBatch);
+        _player?.Draw(spriteBatch);
         spriteBatch.End();
     }
 
