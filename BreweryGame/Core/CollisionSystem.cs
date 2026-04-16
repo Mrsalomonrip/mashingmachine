@@ -54,4 +54,8 @@ public class CollisionSystem
         _triggers.Clear();
         _triggerState.Clear();
     }
+
+    public int GetWallCount() => _walls.Count;
+
+    public int GetTriggerCount() => _triggers.Count;
 }
