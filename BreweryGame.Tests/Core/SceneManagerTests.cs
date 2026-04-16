@@ -65,4 +65,12 @@ public class SceneManagerTests
         var exception = Record.Exception(() => manager.Update(new GameTime()));
         Assert.Null(exception);
     }
+
+    [Fact]
+    public void Draw_WithNoScene_DoesNotThrow()
+    {
+        var manager = new SceneManager();
+        var exception = Record.Exception(() => manager.Draw(null!));
+        Assert.Null(exception);
+    }
 }
