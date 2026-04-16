@@ -47,8 +47,7 @@ public class PlayerMovementTests
         movement.Position = Vector2.Zero;
 
         // InputManager normalizes before calling Move, so pass a normalized vector
-        var diagonal = new Vector2(1, 1);
-        diagonal.Normalize();
+        var diagonal = Vector2.Normalize(new Vector2(1, 1));
         movement.Move(diagonal, deltaSeconds: 1f);
 
         var distance = movement.Position.Length();
