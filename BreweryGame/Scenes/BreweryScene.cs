@@ -20,7 +20,7 @@ public class BreweryScene : IScene
 
     public void LoadContent(ContentManager content)
     {
-        _player = new Player(_graphicsDevice, _input, startPosition: new Vector2(392, 292));
+        _player = new Player(_input, startPosition: new Vector2(200, 200));
         _player.LoadContent(content);
     }
 
