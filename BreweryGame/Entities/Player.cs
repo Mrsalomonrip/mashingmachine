@@ -36,4 +36,9 @@ public class Player
         if (_texture is null) return;
         spriteBatch.Draw(_texture, _movement.Position, Color.White);
     }
+
+    public Rectangle GetBounds()
+    {
+        return new Rectangle((int)Position.X, (int)Position.Y, 16, 16);
+    }
 }

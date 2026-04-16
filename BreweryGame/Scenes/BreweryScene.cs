@@ -36,11 +36,13 @@ public class BreweryScene : IScene
     // Camera
     private Vector2 _cameraPosition;
 
+    // Player configuration
+    private const int PLAYER_SIZE = 16;  // Must match sprite dimensions
+
     public BreweryScene(GraphicsDevice graphicsDevice, InputManager input)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
-        _mapBounds = new Rectangle(0, 0, 800, 600);
         _cameraPosition = Vector2.Zero;
     }
 
@@ -70,9 +72,9 @@ public class BreweryScene : IScene
         // Subscribe to trigger events for debugging
         if (_collisionSystem != null)
         {
-            _collisionSystem.OnTriggerEnter += (id) => System.Diagnostics.Debug.WriteLine($"[Trigger] Entered: {id}");
-            _collisionSystem.OnTriggerStay += (id) => System.Diagnostics.Debug.WriteLine($"[Trigger] Stayed in: {id}");
-            _collisionSystem.OnTriggerExit += (id) => System.Diagnostics.Debug.WriteLine($"[Trigger] Exited: {id}");
+            _collisionSystem.OnTriggerEnter += (id) => Console.WriteLine($"[Trigger] Entered: {id}");
+            _collisionSystem.OnTriggerStay += (id) => Console.WriteLine($"[Trigger] Stayed in: {id}");
+            _collisionSystem.OnTriggerExit += (id) => Console.WriteLine($"[Trigger] Exited: {id}");
         }
     }
 
@@ -85,7 +87,7 @@ public class BreweryScene : IScene
 
             if (mapElement == null || mapElement.Name.LocalName != "map")
             {
-                System.Diagnostics.Debug.WriteLine("Invalid Tiled map file: root element is not 'map'");
+                Console.WriteLine("Invalid Tiled map file: root element is not 'map'");
                 return;
             }
 
@@ -95,7 +97,7 @@ public class BreweryScene : IScene
             _tileWidth = int.Parse(mapElement.Attribute("tilewidth")?.Value ?? "16");
             _tileHeight = int.Parse(mapElement.Attribute("tileheight")?.Value ?? "16");
 
-            System.Diagnostics.Debug.WriteLine($"[Map] Loaded: {_mapWidth}x{_mapHeight} tiles, {_tileWidth}x{_tileHeight} pixels");
+            Console.WriteLine($"[Map] Loaded: {_mapWidth}x{_mapHeight} tiles, {_tileWidth}x{_tileHeight} pixels");
 
             // Load floor layer tiles
             var floorLayer = mapElement.Elements()
@@ -109,7 +111,7 @@ public class BreweryScene : IScene
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[Error] Failed to load Tiled map: {ex.Message}");
+            Console.WriteLine($"[Error] Failed to load Tiled map: {ex.Message}");
         }
     }
 
@@ -159,7 +161,7 @@ public class BreweryScene : IScene
 
             if (collisionGroup == null)
             {
-                System.Diagnostics.Debug.WriteLine("[Collision] No collision object group found");
+                Console.WriteLine("[Collision] No collision object group found");
                 return;
             }
 
@@ -174,11 +176,11 @@ public class BreweryScene : IScene
                 _collisionSystem.AddWall(wall);
             }
 
-            System.Diagnostics.Debug.WriteLine($"[Collision] Loaded {_collisionSystem.GetWallCount()} walls");
+            Console.WriteLine($"[Collision] Loaded {_collisionSystem.GetWallCount()} walls");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[Error] Failed to load collisions: {ex.Message}");
+            Console.WriteLine($"[Error] Failed to load collisions: {ex.Message}");
         }
     }
 
@@ -199,7 +201,7 @@ public class BreweryScene : IScene
 
             if (triggersGroup == null)
             {
-                System.Diagnostics.Debug.WriteLine("[Triggers] No triggers object group found");
+                Console.WriteLine("[Triggers] No triggers object group found");
                 return;
             }
 
@@ -215,11 +217,11 @@ public class BreweryScene : IScene
                 _collisionSystem.AddTrigger(name, trigger);
             }
 
-            System.Diagnostics.Debug.WriteLine($"[Triggers] Loaded {_collisionSystem.GetTriggerCount()} triggers");
+            Console.WriteLine($"[Triggers] Loaded {_collisionSystem.GetTriggerCount()} triggers");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[Error] Failed to load triggers: {ex.Message}");
+            Console.WriteLine($"[Error] Failed to load triggers: {ex.Message}");
         }
     }
 
@@ -237,8 +239,7 @@ public class BreweryScene : IScene
         var newPos = _player.Position + direction * speed * delta;
 
         // Check collision with walls
-        var playerSize = new Vector2(16, 16);
-        var playerBounds = new Rectangle((int)newPos.X, (int)newPos.Y, (int)playerSize.X, (int)playerSize.Y);
+        var playerBounds = new Rectangle((int)newPos.X, (int)newPos.Y, PLAYER_SIZE, PLAYER_SIZE);
 
         if (!_collisionSystem.CheckCollision(playerBounds))
         {
@@ -249,7 +250,7 @@ public class BreweryScene : IScene
 
         // Update trigger zones
         var currentBounds = new Rectangle((int)_player.Position.X, (int)_player.Position.Y,
-                                          (int)playerSize.X, (int)playerSize.Y);
+                                          PLAYER_SIZE, PLAYER_SIZE);
         _collisionSystem.UpdateTriggers(currentBounds);
 
         // Update camera to follow player
