@@ -32,6 +32,7 @@ bld/
 
 # MonoGame content builder
 *.mgcb.user
+**/Content/obj/
 
 # dotnet publish output
 [Pp]ublish/
