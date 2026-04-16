@@ -117,9 +117,13 @@ public class BreweryScene : IScene
 
     private void LoadLayerData(XElement layer, List<List<int>> tileGrid)
     {
-        var dataElement = layer.Element(XName.Get("data"));
+        var dataElement = layer.Elements()
+            .FirstOrDefault(e => e.Name.LocalName == "data");
         if (dataElement == null)
+        {
+            Console.WriteLine("[Map] No <data> element in layer");
             return;
+        }
 
         var csv = dataElement.Value.Trim();
         var tileIds = csv.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -165,7 +169,7 @@ public class BreweryScene : IScene
                 return;
             }
 
-            foreach (var obj in collisionGroup.Elements(XName.Get("object")))
+            foreach (var obj in collisionGroup.Elements().Where(e => e.Name.LocalName == "object"))
             {
                 int x = int.Parse(obj.Attribute("x")?.Value ?? "0");
                 int y = int.Parse(obj.Attribute("y")?.Value ?? "0");
@@ -205,7 +209,7 @@ public class BreweryScene : IScene
                 return;
             }
 
-            foreach (var obj in triggersGroup.Elements(XName.Get("object")))
+            foreach (var obj in triggersGroup.Elements().Where(e => e.Name.LocalName == "object"))
             {
                 string name = obj.Attribute("name")?.Value ?? "unnamed_trigger";
                 int x = int.Parse(obj.Attribute("x")?.Value ?? "0");
