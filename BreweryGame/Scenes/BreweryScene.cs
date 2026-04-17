@@ -433,7 +433,6 @@ public class BreweryScene : IScene
             _collisionSystem.OnTriggerEnter -= _interactionManager.HandleTriggerEnter;
             _collisionSystem.OnTriggerExit -= _interactionManager.HandleTriggerExit;
         }
-        _tileset?.Dispose();
         _collisionSystem?.Clear();
     }
 }
