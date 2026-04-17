@@ -9,22 +9,26 @@ public class DialogPanel : IPanel
 {
     private readonly DialogManager _dialogManager;
     private readonly InputManager _input;
+    private readonly SpriteFont _font;
     private Texture2D? _pixel;
 
     public bool IsOpen { get; private set; } = true;
 
-    public DialogPanel(DialogManager dialogManager, InputManager input)
+    public DialogPanel(DialogManager dialogManager, InputManager input, SpriteFont font)
     {
         _dialogManager = dialogManager;
         _input = input;
+        _font = font;
     }
 
     public void Update(GameTime gameTime)
     {
         if (!_dialogManager.IsActive)
+        {
             Close();
+            return;
+        }
 
-        // Response selection: 1-3 keys for responses
         for (int i = 0; i < 3; i++)
         {
             if (_input.IsPressed(Keys.D1 + i))
@@ -38,35 +42,69 @@ public class DialogPanel : IPanel
     public void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)
     {
         if (!_dialogManager.IsActive) return;
-        
-        _pixel ??= CreatePixel(graphicsDevice);
 
         var currentNode = _dialogManager.CurrentNode;
         if (currentNode == null) return;
 
+        _pixel ??= CreatePixel(graphicsDevice);
+
         int w = graphicsDevice.Viewport.Width;
         int h = graphicsDevice.Viewport.Height;
-        int panelH = 140;
+        int panelH = 150;
         int panelY = h - panelH;
-        int padding = 12;
+        int padding = 14;
 
         // Background
-        spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, panelH), new Color(30, 20, 10, 230));
+        spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, panelH), new Color(20, 12, 5, 240));
         // Top border
-        spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, 2), new Color(139, 105, 20));
+        spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, 2), new Color(180, 130, 30));
 
-        // Text and response hints (simple colored rectangles as placeholders)
-        int responseY = panelY + 80;
+        // NPC name
+        spriteBatch.DrawString(_font, "Barman", new Vector2(padding, panelY + 8), new Color(220, 180, 60));
+
+        // Dialog text (word-wrapped)
+        string wrapped = WrapText(_font, currentNode.Text, w - padding * 2);
+        spriteBatch.DrawString(_font, wrapped, new Vector2(padding, panelY + 28), Color.White);
+
+        // Responses
+        int responseY = panelY + panelH - 50;
         for (int i = 0; i < currentNode.Responses.Count; i++)
         {
-            spriteBatch.Draw(_pixel, new Rectangle(padding + i * 60, responseY, 50, 16), new Color(50, 50, 50));
+            string label = $"[{i + 1}] {currentNode.Responses[i].Text}";
+            spriteBatch.DrawString(_font, label, new Vector2(padding + i * 250, responseY), new Color(160, 220, 160));
         }
 
         // Close hint
-        spriteBatch.Draw(_pixel, new Rectangle(padding, panelY + panelH - 20, 40, 16), new Color(50, 50, 50));
+        spriteBatch.DrawString(_font, "[E] Zamknij", new Vector2(padding, panelY + panelH - 20), new Color(140, 140, 140));
     }
 
     public void Close() => IsOpen = false;
+
+    private static string WrapText(SpriteFont font, string text, float maxWidth)
+    {
+        var words = text.Split(' ');
+        var result = new System.Text.StringBuilder();
+        float lineWidth = 0;
+        float spaceWidth = font.MeasureString(" ").X;
+
+        foreach (var word in words)
+        {
+            float wordWidth = font.MeasureString(word).X;
+            if (lineWidth + wordWidth > maxWidth && lineWidth > 0)
+            {
+                result.AppendLine();
+                lineWidth = 0;
+            }
+            if (lineWidth > 0)
+            {
+                result.Append(' ');
+                lineWidth += spaceWidth;
+            }
+            result.Append(word);
+            lineWidth += wordWidth;
+        }
+        return result.ToString();
+    }
 
     private static Texture2D CreatePixel(GraphicsDevice gd)
     {
