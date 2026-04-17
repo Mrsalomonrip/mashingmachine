@@ -8,6 +8,8 @@ public class InputManager
     private KeyboardState _current;
     private KeyboardState _previous;
 
+    public bool IsBlocked { get; set; } = false;
+
     public void Update()
     {
         _previous = _current;
@@ -21,6 +23,7 @@ public class InputManager
 
     public Vector2 GetMovementVector()
     {
+        if (IsBlocked) return Vector2.Zero;
         var direction = Vector2.Zero;
         if (IsHeld(Keys.W) || IsHeld(Keys.Up))    direction.Y -= 1;
         if (IsHeld(Keys.S) || IsHeld(Keys.Down))   direction.Y += 1;

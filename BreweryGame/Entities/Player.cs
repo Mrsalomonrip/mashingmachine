@@ -1,4 +1,3 @@
-using System;
 using BreweryGame.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -10,14 +9,12 @@ public class Player
 {
     private readonly PlayerMovement _movement;
     private readonly InputManager _input;
-    private readonly GraphicsDevice _graphicsDevice;
     private Texture2D? _texture;
 
     public Vector2 Position => _movement.Position;
 
-    public Player(GraphicsDevice graphicsDevice, InputManager input, Vector2 startPosition)
+    public Player(InputManager input, Vector2 startPosition)
     {
-        _graphicsDevice = graphicsDevice;
         _input = input;
         _movement = new PlayerMovement(speed: 150f);
         _movement.Position = startPosition;
@@ -25,11 +22,7 @@ public class Player
 
     public void LoadContent(ContentManager content)
     {
-        // 16x16 white square — replaced by real sprite in Plan 2
-        _texture = new Texture2D(_graphicsDevice, 16, 16);
-        var pixels = new Color[16 * 16];
-        Array.Fill(pixels, Color.White);
-        _texture.SetData(pixels);
+        _texture = content.Load<Texture2D>("Sprites/player");
     }
 
     public void Update(GameTime gameTime)
@@ -41,6 +34,11 @@ public class Player
     public void Draw(SpriteBatch spriteBatch)
     {
         if (_texture is null) return;
-        spriteBatch.Draw(_texture, _movement.Position, Color.Coral);
+        spriteBatch.Draw(_texture, _movement.Position, Color.White);
+    }
+
+    public Rectangle GetBounds()
+    {
+        return new Rectangle((int)Position.X, (int)Position.Y, 16, 16);
     }
 }
