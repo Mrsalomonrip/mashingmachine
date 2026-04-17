@@ -61,6 +61,7 @@ public class PubScene : IScene
 
     public void Update(GameTime gameTime)
     {
+        bool panelWasOpen = _panelManager?.HasOpenPanel ?? false;
         _panelManager?.Update(gameTime);
 
         if (_dialogJustClosed)
@@ -69,7 +70,7 @@ public class PubScene : IScene
             return;
         }
 
-        if (!(_panelManager?.HasOpenPanel ?? false))
+        if (!panelWasOpen && !(_panelManager?.HasOpenPanel ?? false))
         {
             var movement = _input.GetMovementVector();
 

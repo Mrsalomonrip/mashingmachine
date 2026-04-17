@@ -39,6 +39,9 @@ public class PanelManager
             return;
         }
         _activePanel.Update(gameTime);
+        // Panel may have closed during its own Update (e.g. E key or dialog ended)
+        if (_activePanel != null && !_activePanel.IsOpen)
+            CloseAll();
     }
 
     public void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)
