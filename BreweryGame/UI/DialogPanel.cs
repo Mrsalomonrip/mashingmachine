@@ -85,11 +85,14 @@ public class DialogPanel : IPanel
         var words = text.Split(' ');
         var result = new System.Text.StringBuilder();
         float lineWidth = 0;
-        float spaceWidth = font.MeasureString(" ").X;
+        float spaceWidth = 4;
+        try { spaceWidth = font.MeasureString(" ").X; } catch { }
 
         foreach (var word in words)
         {
-            float wordWidth = font.MeasureString(word).X;
+            float wordWidth = 0;
+            try { wordWidth = font.MeasureString(word).X; } catch { wordWidth = word.Length * 8; }
+
             if (lineWidth + wordWidth > maxWidth && lineWidth > 0)
             {
                 result.AppendLine();
