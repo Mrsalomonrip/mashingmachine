@@ -1,3 +1,4 @@
+using System;
 using BreweryGame.Core;
 using BreweryGame.Scenes;
 using Microsoft.Xna.Framework;
@@ -10,11 +11,13 @@ namespace BreweryGame.Tests.Core;
 // Test double — no MonoGame graphics needed
 internal class FakeScene : IScene
 {
+    public event Action<IScene, Vector2?>? OnRequestSceneChange;
+    
     public bool WasLoaded { get; private set; }
     public bool WasUnloaded { get; private set; }
     public int UpdateCount { get; private set; }
 
-    public void LoadContent(ContentManager content) => WasLoaded = true;
+    public void LoadContent(ContentManager content, Vector2? spawnPoint = null) => WasLoaded = true;
     public void Update(GameTime gameTime) => UpdateCount++;
     public void Draw(SpriteBatch spriteBatch) { }
     public void Unload() => WasUnloaded = true;

@@ -33,7 +33,8 @@ public class Game1 : Game
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
-        var scene = new BreweryScene(GraphicsDevice, _inputManager);
+        // Start at ExteriorScene to allow navigation to Brewery and Pub
+        var scene = new ExteriorScene(GraphicsDevice, _inputManager);
         _sceneManager.SetScene(scene, Content);
     }
 

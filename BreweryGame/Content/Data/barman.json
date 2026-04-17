@@ -1,0 +1,25 @@
+{
+  "npc_id": "barman",
+  "nodes": {
+    "start": {
+      "text": "Cześć! Co słychać w browarze? Słyszałem że warzysz coś nowego...",
+      "responses": [
+        { "text": "Tak, mam świeży porter!", "next": "porter" },
+        { "text": "Jeszcze nie gotowe.", "next": "neutralna" },
+        { "text": "Nie twój interes.", "next": "negatywna" }
+      ]
+    },
+    "porter": {
+      "text": "O, porter! To moi stali bywalcy to uwielbiają. Wpadnij jak będziesz miał partię — chętnie wezmę.",
+      "ending": "positive"
+    },
+    "neutralna": {
+      "text": "Rozumiem. Daj znać jak będziesz gotowy — tu zawsze jest zapotrzebowanie na dobre kraftowe piwo.",
+      "ending": "neutral"
+    },
+    "negatywna": {
+      "text": "Okej, okej... zapomnij że pytałem. Nara.",
+      "ending": "negative"
+    }
+  }
+}

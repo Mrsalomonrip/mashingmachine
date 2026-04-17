@@ -8,12 +8,25 @@ namespace BreweryGame.Core;
 public class SceneManager
 {
     private IScene? _activeScene;
+    private ContentManager? _content;
 
-    public void SetScene(IScene scene, ContentManager content)
+    public void SetScene(IScene scene, ContentManager content, Vector2? spawnPoint = null)
     {
-        _activeScene?.Unload();
+        if (_activeScene != null)
+        {
+            _activeScene.OnRequestSceneChange -= HandleSceneChange;
+            _activeScene.Unload();
+        }
+        _content = content;
         _activeScene = scene;
-        _activeScene.LoadContent(content);
+        _activeScene.OnRequestSceneChange += HandleSceneChange;
+        _activeScene.LoadContent(content, spawnPoint);
+    }
+
+    private void HandleSceneChange(IScene nextScene, Vector2? spawnPoint)
+    {
+        if (_content != null)
+            SetScene(nextScene, _content, spawnPoint);
     }
 
     public void Update(GameTime gameTime) => _activeScene?.Update(gameTime);

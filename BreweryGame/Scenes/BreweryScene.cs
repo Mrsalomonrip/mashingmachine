@@ -4,6 +4,8 @@ using System.Xml.Linq;
 using System.Linq;
 using BreweryGame.Core;
 using BreweryGame.Entities;
+using BreweryGame.Entities.Tanks;
+using BreweryGame.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,11 +21,17 @@ namespace BreweryGame.Scenes;
 /// </summary>
 public class BreweryScene : IScene
 {
+    public event Action<IScene, Vector2?>? OnRequestSceneChange;
+
     private readonly GraphicsDevice _graphicsDevice;
     private readonly InputManager _input;
     private CollisionSystem? _collisionSystem;
     private Player? _player;
     private Texture2D? _tileset;
+    
+    private TankManager? _tankManager;
+    private InteractionManager? _interactionManager;
+    private PanelManager? _panelManager;
 
     // Map data
     private int _mapWidth;
@@ -46,7 +54,7 @@ public class BreweryScene : IScene
         _cameraPosition = Vector2.Zero;
     }
 
-    public void LoadContent(ContentManager content)
+    public void LoadContent(ContentManager content, Vector2? spawnPoint = null)
     {
         // Load tileset texture
         _tileset = content.Load<Texture2D>("Sprites/tileset-16x16");
@@ -65,6 +73,58 @@ public class BreweryScene : IScene
         // Create player at a safe position (not on walls)
         _player = new Player(_input, new Vector2(100, 100));
         _player.LoadContent(content);
+
+        // Initialize tanks
+        _tankManager = new TankManager();
+        var fermentator = new Fermentator(new Vector2(50, 150));
+        fermentator.LoadContent(content, "Sprites/Tanks/fermentator");
+        _tankManager.Add(fermentator, "fermentor_zone");
+        
+        var kettle = new Kettle(new Vector2(320, 150));
+        kettle.LoadContent(content, "Sprites/Tanks/kettle");
+        _tankManager.Add(kettle, "kettle_zone");
+        
+        var mashTun = new MashTun(new Vector2(80, 280));
+        mashTun.LoadContent(content, "Sprites/Tanks/mash-tun");
+        _tankManager.Add(mashTun, "mashtun_zone");
+        
+        var brightBeer = new BrightBeerTank(new Vector2(300, 280));
+        brightBeer.LoadContent(content, "Sprites/Tanks/bright-beer-tank");
+        _tankManager.Add(brightBeer, "bright_beer_zone");
+
+        // Interaction and panel managers
+        _interactionManager = new InteractionManager();
+        _panelManager = new PanelManager(_input);
+
+        // Register tank trigger zones
+        foreach (var zoneId in new[] { "fermentor_zone", "kettle_zone", "mashtun_zone", "bright_beer_zone" })
+        {
+            var zId = zoneId; // capture for lambda
+            _interactionManager.RegisterTrigger(
+                zId,
+                onEnter: () => {
+                    var tank = _tankManager.GetByZone(zId);
+                    if (tank != null) _panelManager.Open(new TankPanel(tank, _input));
+                },
+                onExit: () => _panelManager.CloseAll()
+            );
+        }
+
+        // Scene exit trigger
+        _interactionManager.RegisterTrigger(
+            "wyjscie_na_zewnatrz",
+            onEnter: () => OnRequestSceneChange?.Invoke(
+                new ExteriorScene(_graphicsDevice, _input),
+                new Vector2(200, 64) // spawn near brewery door in exterior
+            )
+        );
+
+        // Subscribe CollisionSystem events to InteractionManager
+        if (_collisionSystem != null)
+        {
+            _collisionSystem.OnTriggerEnter += _interactionManager.HandleTriggerEnter;
+            _collisionSystem.OnTriggerExit += _interactionManager.HandleTriggerExit;
+        }
 
         // Initialize camera centered on player
         UpdateCamera();
@@ -245,7 +305,15 @@ public class BreweryScene : IScene
         // Check collision with walls
         var playerBounds = new Rectangle((int)newPos.X, (int)newPos.Y, PLAYER_SIZE, PLAYER_SIZE);
 
-        if (!_collisionSystem.CheckCollision(playerBounds))
+        // Check collision with tanks
+        bool collidesWithTank = _tankManager?.GetAllTanks().Any(tank =>
+        {
+            if (tank is TankBase tb)
+                return playerBounds.Intersects(tb.GetBounds());
+            return false;
+        }) ?? false;
+
+        if (!_collisionSystem.CheckCollision(playerBounds) && !collidesWithTank)
         {
             // No collision, update player position
             _player.Update(gameTime);
@@ -256,6 +324,8 @@ public class BreweryScene : IScene
         var currentBounds = new Rectangle((int)_player.Position.X, (int)_player.Position.Y,
                                           PLAYER_SIZE, PLAYER_SIZE);
         _collisionSystem.UpdateTriggers(currentBounds);
+
+        _panelManager?.Update(gameTime);
 
         // Update camera to follow player
         UpdateCamera();
@@ -295,6 +365,14 @@ public class BreweryScene : IScene
         _player.Draw(spriteBatch);
 
         spriteBatch.End();
+
+        // Draw tanks inside the camera transform
+        spriteBatch.Begin(transformMatrix: cameraMatrix, samplerState: SamplerState.PointClamp);
+        _tankManager?.Draw(spriteBatch);
+        spriteBatch.End();
+
+        // Draw UI panels (screen-space, no camera)
+        _panelManager?.Draw(spriteBatch, _graphicsDevice);
     }
 
     private void DrawTileLayer(List<List<int>> tileGrid, SpriteBatch spriteBatch)
@@ -336,6 +414,11 @@ public class BreweryScene : IScene
 
     public void Unload()
     {
+        if (_collisionSystem != null && _interactionManager != null)
+        {
+            _collisionSystem.OnTriggerEnter -= _interactionManager.HandleTriggerEnter;
+            _collisionSystem.OnTriggerExit -= _interactionManager.HandleTriggerExit;
+        }
         _tileset?.Dispose();
         _collisionSystem?.Clear();
     }
