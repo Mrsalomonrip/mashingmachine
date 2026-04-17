@@ -32,19 +32,22 @@ public class DialogManager
 
         var response = CurrentNode.Responses[index];
 
-        // Try to find tree containing current dialog — find by checking all trees
         foreach (var tree in _trees.Values)
         {
             if (tree.Nodes.TryGetValue(response.Next, out var nextNode))
             {
                 CurrentNode = nextNode;
-                if (nextNode.Ending != null)
-                {
-                    OnDialogEnded?.Invoke(nextNode.Ending);
-                    CurrentNode = null;
-                }
                 return;
             }
+        }
+    }
+
+    public void AcknowledgeEnding()
+    {
+        if (CurrentNode?.Ending != null)
+        {
+            OnDialogEnded?.Invoke(CurrentNode.Ending);
+            CurrentNode = null;
         }
     }
 

@@ -36,7 +36,12 @@ public class DialogPanel : IPanel
         }
 
         if (_input.IsPressed(Keys.E))
+        {
+            var currentNode = _dialogManager.CurrentNode;
+            if (currentNode?.Ending != null)
+                _dialogManager.AcknowledgeEnding();
             Close();
+        }
     }
 
     public void Draw(SpriteBatch spriteBatch, GraphicsDevice graphicsDevice)
@@ -54,19 +59,14 @@ public class DialogPanel : IPanel
         int panelY = h - panelH;
         int padding = 14;
 
-        // Background
         spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, panelH), new Color(20, 12, 5, 240));
-        // Top border
         spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, 2), new Color(180, 130, 30));
 
-        // NPC name
         spriteBatch.DrawString(_font, "Barman", new Vector2(padding, panelY + 8), new Color(220, 180, 60));
 
-        // Dialog text (word-wrapped)
         string wrapped = WrapText(_font, currentNode.Text, w - padding * 2);
         spriteBatch.DrawString(_font, wrapped, new Vector2(padding, panelY + 28), Color.White);
 
-        // Responses
         int responseY = panelY + panelH - 50;
         for (int i = 0; i < currentNode.Responses.Count; i++)
         {
@@ -74,8 +74,8 @@ public class DialogPanel : IPanel
             spriteBatch.DrawString(_font, label, new Vector2(padding + i * 250, responseY), new Color(160, 220, 160));
         }
 
-        // Close hint
-        spriteBatch.DrawString(_font, "[E] Zamknij", new Vector2(padding, panelY + panelH - 20), new Color(140, 140, 140));
+        string closeHint = currentNode.Ending != null ? "[E] Zamknij" : "[E] Zamknij";
+        spriteBatch.DrawString(_font, closeHint, new Vector2(padding, panelY + panelH - 20), new Color(140, 140, 140));
     }
 
     public void Close() => IsOpen = false;
