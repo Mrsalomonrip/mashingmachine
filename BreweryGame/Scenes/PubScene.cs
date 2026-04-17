@@ -59,7 +59,6 @@ public class PubScene : IScene
 
     public void Update(GameTime gameTime)
     {
-        _input.Update();
         _panelManager?.Update(gameTime);
 
         // If dialog just closed, skip input processing for one frame to prevent re-triggering

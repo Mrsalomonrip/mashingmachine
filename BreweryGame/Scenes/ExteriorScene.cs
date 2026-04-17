@@ -38,7 +38,6 @@ public class ExteriorScene : IScene
 
     public void Update(GameTime gameTime)
     {
-        _input.Update();
         var movement = _input.GetMovementVector();
 
         if (movement != Vector2.Zero)
