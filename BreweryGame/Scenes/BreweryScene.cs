@@ -332,6 +332,9 @@ public class BreweryScene : IScene
         bool panelWasOpen = _panelManager?.HasOpenPanel ?? false;
         _panelManager?.Update(gameTime);
 
+        if (panelWasOpen && direction != Vector2.Zero)
+            _panelManager?.CloseAll();
+
         if (!panelWasOpen && !(_panelManager?.HasOpenPanel ?? false))
         {
             var playerBoundsForTanks = new Rectangle((int)_player.Position.X, (int)_player.Position.Y, PLAYER_SIZE, PLAYER_SIZE);
@@ -343,10 +346,10 @@ public class BreweryScene : IScene
                     if (tank is TankBase tb)
                     {
                         var tankZone = new Rectangle(
-                            tb.GetBounds().X - 32,
-                            tb.GetBounds().Y - 32,
-                            tb.GetBounds().Width + 64,
-                            tb.GetBounds().Height + 64);
+                            tb.GetBounds().X - 64,
+                            tb.GetBounds().Y - 64,
+                            tb.GetBounds().Width + 128,
+                            tb.GetBounds().Height + 128);
 
                         if (playerBoundsForTanks.Intersects(tankZone) && _input.IsPressed(Microsoft.Xna.Framework.Input.Keys.E))
                         {
