@@ -10,14 +10,16 @@ public class TankPanel : IPanel
 {
     private readonly ITank _tank;
     private readonly InputManager _input;
+    private SpriteFont? _font;
     private Texture2D? _pixel;
 
     public bool IsOpen { get; private set; } = true;
 
-    public TankPanel(ITank tank, InputManager input)
+    public TankPanel(ITank tank, InputManager input, SpriteFont? font = null)
     {
         _tank = tank;
         _input = input;
+        _font = font;
     }
 
     public void Update(GameTime gameTime)
@@ -39,19 +41,21 @@ public class TankPanel : IPanel
         int panelY = h - panelH;
         int padding = 12;
 
-        // Background
         spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, panelH), new Color(20, 15, 10, 230));
-        // Top border
         spriteBatch.Draw(_pixel, new Rectangle(0, panelY, w, 2), new Color(139, 105, 20));
 
-        // Title
-        // (Font rendering requires SpriteFont — using colored rectangles as placeholders)
-        // State progress bar
+        if (_font != null)
+        {
+            spriteBatch.DrawString(_font, _tank.Name, new Vector2(padding, panelY + 8), new Color(220, 180, 60));
+            spriteBatch.DrawString(_font, $"State: {_tank.State}", new Vector2(padding, panelY + 26), Color.White);
+            spriteBatch.DrawString(_font, $"{_tank.CurrentLiters:F1}L / {_tank.CapacityLiters}L", new Vector2(padding, panelY + 44), Color.White);
+        }
+
         int stateCount = 6;
         int stateIndex = (int)_tank.State;
         int barW = w - padding * 2;
         int barH = 8;
-        int barY = panelY + 80;
+        int barY = panelY + 65;
         spriteBatch.Draw(_pixel, new Rectangle(padding, barY, barW, barH), new Color(40, 40, 40));
         int filledW = (int)((float)stateIndex / stateCount * barW);
         var barColor = _tank.State switch
@@ -64,13 +68,13 @@ public class TankPanel : IPanel
         if (filledW > 0)
             spriteBatch.Draw(_pixel, new Rectangle(padding, barY, filledW, barH), barColor);
 
-        // State indicator square (color block)
         spriteBatch.Draw(_pixel, new Rectangle(padding, panelY + padding, 16, 16), barColor);
 
-        // Key hint squares: [N] and [E]
-        int hintY = panelY + panelH - 24;
-        spriteBatch.Draw(_pixel, new Rectangle(padding, hintY, 30, 16), new Color(50, 50, 50));
-        spriteBatch.Draw(_pixel, new Rectangle(padding + 40, hintY, 30, 16), new Color(50, 50, 50));
+        if (_font != null)
+        {
+            int hintY = panelY + panelH - 22;
+            spriteBatch.DrawString(_font, "[N] Next  [E] Close", new Vector2(padding, hintY), new Color(140, 140, 140));
+        }
     }
 
     public void Close() => IsOpen = false;

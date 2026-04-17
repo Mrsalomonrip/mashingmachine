@@ -32,6 +32,7 @@ public class BreweryScene : IScene
     private TankManager? _tankManager;
     private InteractionManager? _interactionManager;
     private PanelManager? _panelManager;
+    private SpriteFont? _font;
     private Texture2D? _pixel;
     private static readonly Rectangle ExitZone = new Rectangle(200, 360, 80, 24);
 
@@ -60,6 +61,7 @@ public class BreweryScene : IScene
     {
         // Load tileset texture
         _tileset = content.Load<Texture2D>("Sprites/tileset-16x16");
+        _font = content.Load<SpriteFont>("Fonts/default");
 
         // Load and parse Tiled map from XML
         LoadTiledMap("Content/Maps/brewery.tmx");
@@ -106,7 +108,7 @@ public class BreweryScene : IScene
                 zId,
                 onEnter: () => {
                     var tank = _tankManager.GetByZone(zId);
-                    if (tank != null) _panelManager.Open(new TankPanel(tank, _input));
+                    if (tank != null) _panelManager.Open(new TankPanel(tank, _input, _font));
                 },
                 onExit: () => _panelManager.CloseAll()
             );
