@@ -408,6 +408,36 @@ public class BreweryScene : IScene
         // Draw tanks inside the camera transform
         spriteBatch.Begin(transformMatrix: cameraMatrix, samplerState: SamplerState.PointClamp);
         _tankManager?.Draw(spriteBatch);
+
+        // Draw tank interaction hints
+        if (_font != null && !(_panelManager?.HasOpenPanel ?? false) && _player != null)
+        {
+            var playerBounds = new Rectangle((int)_player.Position.X, (int)_player.Position.Y, PLAYER_SIZE, PLAYER_SIZE);
+            var allTanks = _tankManager?.GetAllTanks();
+            if (allTanks != null)
+            {
+                foreach (var tank in allTanks)
+                {
+                    if (tank is TankBase tb)
+                    {
+                        var tankZone = new Rectangle(
+                            tb.GetBounds().X - 64,
+                            tb.GetBounds().Y - 64,
+                            tb.GetBounds().Width + 128,
+                            tb.GetBounds().Height + 128);
+
+                        if (playerBounds.Intersects(tankZone))
+                        {
+                            spriteBatch.DrawString(_font, "[E] Interact",
+                                new Vector2(tb.GetBounds().X - 20, tb.GetBounds().Y - 20),
+                                Color.Yellow);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
         spriteBatch.End();
 
         // Draw UI panels (screen-space, no camera)

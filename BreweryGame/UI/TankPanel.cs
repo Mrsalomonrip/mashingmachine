@@ -35,6 +35,13 @@ public class TankPanel : IPanel
 
     public void Update(GameTime gameTime)
     {
+        var direction = _input.GetMovementVector();
+        if (direction != Microsoft.Xna.Framework.Vector2.Zero)
+        {
+            Close();
+            return;
+        }
+
         if (_showMenu)
         {
             for (int i = 0; i < StateMenu.Length; i++)
