@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet new:*)",
+      "Bash(export PATH=\"/c/Program Files/dotnet:$PATH\")",
+      "Bash(dotnet --version)",
+      "Bash(cmd.exe /c \"where dotnet\")",
+      "Bash(cmd.exe /c \"where dotnet 2>&1\")",
+      "Bash(cmd.exe /c \"where dotnet && dotnet --version\")",
+      "Bash(cmd.exe /c \"dotnet --version\")",
+      "Bash(cmd.exe /c \"dotnet --version 2>&1 & echo exit:%errorlevel%\")"
+    ]
+  }
+}

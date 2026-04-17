@@ -329,7 +329,34 @@ public class BreweryScene : IScene
                                           PLAYER_SIZE, PLAYER_SIZE);
         _collisionSystem.UpdateTriggers(currentBounds);
 
+        bool panelWasOpen = _panelManager?.HasOpenPanel ?? false;
         _panelManager?.Update(gameTime);
+
+        if (!panelWasOpen && !(_panelManager?.HasOpenPanel ?? false))
+        {
+            var playerBoundsForTanks = new Rectangle((int)_player.Position.X, (int)_player.Position.Y, PLAYER_SIZE, PLAYER_SIZE);
+            var allTanks = _tankManager?.GetAllTanks();
+            if (allTanks != null)
+            {
+                foreach (var tank in allTanks)
+                {
+                    if (tank is TankBase tb)
+                    {
+                        var tankZone = new Rectangle(
+                            tb.GetBounds().X - 32,
+                            tb.GetBounds().Y - 32,
+                            tb.GetBounds().Width + 64,
+                            tb.GetBounds().Height + 64);
+
+                        if (playerBoundsForTanks.Intersects(tankZone) && _input.IsPressed(Microsoft.Xna.Framework.Input.Keys.E))
+                        {
+                            _panelManager?.Open(new TankPanel(tank, _input, _font));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
 
         // Update camera to follow player
         UpdateCamera();

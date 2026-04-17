@@ -12,8 +12,19 @@ public class TankPanel : IPanel
     private readonly InputManager _input;
     private SpriteFont? _font;
     private Texture2D? _pixel;
+    private bool _showMenu = true;
 
     public bool IsOpen { get; private set; } = true;
+
+    private static readonly (TankState state, string label)[] StateMenu = new[]
+    {
+        (TankState.Empty,      "[1] Empty"),
+        (TankState.Preparing,  "[2] Preparing"),
+        (TankState.Brewing,    "[3] Brewing"),
+        (TankState.Fermenting, "[4] Fermenting"),
+        (TankState.Ready,      "[5] Ready"),
+        (TankState.Cleaning,   "[6] Cleaning")
+    };
 
     public TankPanel(ITank tank, InputManager input, SpriteFont? font = null)
     {
@@ -24,8 +35,17 @@ public class TankPanel : IPanel
 
     public void Update(GameTime gameTime)
     {
-        if (_input.IsPressed(Keys.N))
-            _tank.AdvanceState();
+        if (_showMenu)
+        {
+            for (int i = 0; i < StateMenu.Length; i++)
+            {
+                if (_input.IsPressed(Keys.D1 + i))
+                {
+                    _tank.SetState(StateMenu[i].state);
+                    _showMenu = false;
+                }
+            }
+        }
 
         if (_input.IsPressed(Keys.E))
             Close();
@@ -37,7 +57,7 @@ public class TankPanel : IPanel
 
         int w = graphicsDevice.Viewport.Width;
         int h = graphicsDevice.Viewport.Height;
-        int panelH = 130;
+        int panelH = _showMenu ? 200 : 130;
         int panelY = h - panelH;
         int padding = 12;
 
@@ -47,33 +67,43 @@ public class TankPanel : IPanel
         if (_font != null)
         {
             spriteBatch.DrawString(_font, _tank.Name, new Vector2(padding, panelY + 8), new Color(220, 180, 60));
-            spriteBatch.DrawString(_font, $"State: {_tank.State}", new Vector2(padding, panelY + 26), Color.White);
-            spriteBatch.DrawString(_font, $"{_tank.CurrentLiters:F1}L / {_tank.CapacityLiters}L", new Vector2(padding, panelY + 44), Color.White);
-        }
 
-        int stateCount = 6;
-        int stateIndex = (int)_tank.State;
-        int barW = w - padding * 2;
-        int barH = 8;
-        int barY = panelY + 65;
-        spriteBatch.Draw(_pixel, new Rectangle(padding, barY, barW, barH), new Color(40, 40, 40));
-        int filledW = (int)((float)stateIndex / stateCount * barW);
-        var barColor = _tank.State switch
-        {
-            TankState.Fermenting => new Color(30, 100, 220),
-            TankState.Ready      => Color.LimeGreen,
-            TankState.Brewing    => new Color(255, 140, 0),
-            _                    => Color.Gray
-        };
-        if (filledW > 0)
-            spriteBatch.Draw(_pixel, new Rectangle(padding, barY, filledW, barH), barColor);
+            if (_showMenu)
+            {
+                spriteBatch.DrawString(_font, "Choose state:", new Vector2(padding, panelY + 28), Color.White);
+                for (int i = 0; i < StateMenu.Length; i++)
+                {
+                    spriteBatch.DrawString(_font, StateMenu[i].label,
+                        new Vector2(padding, panelY + 48 + i * 18),
+                        new Color(160, 220, 160));
+                }
+            }
+            else
+            {
+                spriteBatch.DrawString(_font, $"State: {_tank.State}", new Vector2(padding, panelY + 26), Color.White);
+                spriteBatch.DrawString(_font, $"{_tank.CurrentLiters:F1}L / {_tank.CapacityLiters}L", new Vector2(padding, panelY + 44), Color.White);
 
-        spriteBatch.Draw(_pixel, new Rectangle(padding, panelY + padding, 16, 16), barColor);
+                int stateCount = 6;
+                int stateIndex = (int)_tank.State;
+                int barW = w - padding * 2;
+                int barH = 8;
+                int barY = panelY + 65;
+                spriteBatch.Draw(_pixel, new Rectangle(padding, barY, barW, barH), new Color(40, 40, 40));
+                int filledW = (int)((float)stateIndex / stateCount * barW);
+                var barColor = _tank.State switch
+                {
+                    TankState.Fermenting => new Color(30, 100, 220),
+                    TankState.Ready      => Color.LimeGreen,
+                    TankState.Brewing    => new Color(255, 140, 0),
+                    _                    => Color.Gray
+                };
+                if (filledW > 0)
+                    spriteBatch.Draw(_pixel, new Rectangle(padding, barY, filledW, barH), barColor);
 
-        if (_font != null)
-        {
-            int hintY = panelY + panelH - 22;
-            spriteBatch.DrawString(_font, "[N] Next  [E] Close", new Vector2(padding, hintY), new Color(140, 140, 140));
+                spriteBatch.Draw(_pixel, new Rectangle(padding, panelY + padding, 16, 16), barColor);
+
+                spriteBatch.DrawString(_font, "[E] Back", new Vector2(padding, panelY + panelH - 22), new Color(140, 140, 140));
+            }
         }
     }
 

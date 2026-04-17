@@ -95,7 +95,6 @@
   <object id="2" x="0" y="384" width="480" height="16"/>
   <object id="3" x="0" y="16" width="16" height="368"/>
   <object id="4" x="464" y="16" width="16" height="368"/>
-  <object id="5" x="200" y="100" width="80" height="200"/>
  </objectgroup>
  <objectgroup id="5" name="Triggers">
   <object id="6" name="fermentor_zone" x="50" y="150" width="80" height="80"/>

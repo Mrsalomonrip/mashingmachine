@@ -10,5 +10,6 @@ public interface ITank
     float CapacityLiters { get; }
     float CurrentLiters { get; set; }
     void AdvanceState();
+    void SetState(TankState newState);
     Rectangle GetBounds();
 }

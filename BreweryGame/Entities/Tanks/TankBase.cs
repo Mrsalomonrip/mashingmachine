@@ -39,6 +39,16 @@ public abstract class TankBase : ITank
         }
     }
 
+    public void SetState(TankState newState)
+    {
+        State = newState;
+        if (State == TankState.Empty)
+        {
+            Contents = "";
+            CurrentLiters = 0f;
+        }
+    }
+
     public Rectangle GetBounds() => new Rectangle((int)Position.X, (int)Position.Y, 32, 32);
 
     public virtual void LoadContent(ContentManager content, string spritePath = "")
