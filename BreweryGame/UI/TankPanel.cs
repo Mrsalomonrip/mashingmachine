@@ -35,8 +35,10 @@ public class TankPanel : IPanel
 
     public void Update(GameTime gameTime)
     {
-        var direction = _input.GetMovementVector();
-        if (direction != Microsoft.Xna.Framework.Vector2.Zero)
+        if (_input.IsHeld(Keys.W) || _input.IsHeld(Keys.A) ||
+            _input.IsHeld(Keys.S) || _input.IsHeld(Keys.D) ||
+            _input.IsHeld(Keys.Up) || _input.IsHeld(Keys.Down) ||
+            _input.IsHeld(Keys.Left) || _input.IsHeld(Keys.Right))
         {
             Close();
             return;
