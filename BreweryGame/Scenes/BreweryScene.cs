@@ -32,6 +32,8 @@ public class BreweryScene : IScene
     private TankManager? _tankManager;
     private InteractionManager? _interactionManager;
     private PanelManager? _panelManager;
+    private Texture2D? _pixel;
+    private static readonly Rectangle ExitZone = new Rectangle(200, 360, 80, 24);
 
     // Map data
     private int _mapWidth;
@@ -356,10 +358,15 @@ public class BreweryScene : IScene
         // Build camera transform matrix
         var cameraMatrix = Matrix.CreateTranslation(-_cameraPosition.X, -_cameraPosition.Y, 0);
 
+        _pixel ??= CreatePixel();
+
         spriteBatch.Begin(transformMatrix: cameraMatrix, samplerState: SamplerState.PointClamp);
 
         // Draw floor tiles
         DrawTileLayer(_floorTiles, spriteBatch);
+
+        // Blue exit zone overlay (world-space)
+        spriteBatch.Draw(_pixel, ExitZone, new Color(30, 80, 220, 130));
 
         // Draw player
         _player.Draw(spriteBatch);
@@ -410,6 +417,13 @@ public class BreweryScene : IScene
                 }
             }
         }
+    }
+
+    private Texture2D CreatePixel()
+    {
+        var t = new Texture2D(_graphicsDevice, 1, 1);
+        t.SetData(new[] { Color.White });
+        return t;
     }
 
     public void Unload()

@@ -13,11 +13,15 @@ public class ExteriorScene : IScene
     private readonly InputManager _input;
     private Texture2D? _tileset;
     private Texture2D? _player;
+    private Texture2D? _pixel;
     private Vector2 _playerPos = new(200, 50);
     private const float PlayerSpeed = 100f;
     private const int TileSize = 16;
     private const int MapWidth = 30;
     private const int MapHeight = 10;
+
+    private static readonly Rectangle BreweryZone = new Rectangle(0, 110, 100, 40);
+    private static readonly Rectangle PubZone = new Rectangle(360, 110, 120, 40);
 
     public event Action<IScene, Vector2?>? OnRequestSceneChange;
 
@@ -43,41 +47,44 @@ public class ExteriorScene : IScene
         if (movement != Vector2.Zero)
         {
             _playerPos += movement * PlayerSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;
-            
-            // Clamp to map bounds
             _playerPos.X = MathHelper.Clamp(_playerPos.X, 0, MapWidth * TileSize - 16);
             _playerPos.Y = MathHelper.Clamp(_playerPos.Y, 0, MapHeight * TileSize - 16);
         }
 
-        // Check if at brewery entrance (left side)
         if (_playerPos.X < 100 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(new BreweryScene(_graphicsDevice, _input), new Vector2(240, 320));
 
-        // Check if at pub entrance (right side)
         if (_playerPos.X > 360 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(new PubScene(_graphicsDevice, _input), null);
     }
 
     public void Draw(SpriteBatch spriteBatch)
     {
+        _pixel ??= CreatePixel();
+
         spriteBatch.Begin();
 
-        // Draw tiles
         for (int y = 0; y < MapHeight; y++)
-        {
             for (int x = 0; x < MapWidth; x++)
-            {
-                var sourceRect = new Rectangle(0, 0, TileSize, TileSize);
-                var destRect = new Rectangle(x * TileSize, y * TileSize, TileSize, TileSize);
-                spriteBatch.Draw(_tileset!, destRect, sourceRect, Color.White);
-            }
-        }
+                spriteBatch.Draw(_tileset!,
+                    new Rectangle(x * TileSize, y * TileSize, TileSize, TileSize),
+                    new Rectangle(0, 0, TileSize, TileSize), Color.White);
 
-        // Draw player
+        // Blue transition zone overlays
+        spriteBatch.Draw(_pixel, BreweryZone, new Color(30, 80, 220, 130));
+        spriteBatch.Draw(_pixel, PubZone, new Color(30, 80, 220, 130));
+
         spriteBatch.Draw(_player!, _playerPos, null, Color.White);
 
         spriteBatch.End();
     }
 
     public void Unload() { }
+
+    private Texture2D CreatePixel()
+    {
+        var t = new Texture2D(_graphicsDevice, 1, 1);
+        t.SetData(new[] { Color.White });
+        return t;
+    }
 }

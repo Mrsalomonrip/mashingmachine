@@ -21,6 +21,8 @@ public class PubScene : IScene
     private const int TileSize = 16;
     private const int MapWidth = 25;
     private const int MapHeight = 18;
+    private Texture2D? _pixel;
+    private static readonly Rectangle ExitZone = new Rectangle(100, 250, 200, 38);
     private PanelManager? _panelManager;
     private DialogManager? _dialogManager;
     private NPC? _barman;
@@ -121,11 +123,16 @@ public class PubScene : IScene
     {
         spriteBatch.Begin();
 
+        _pixel ??= CreatePixel();
+
         for (int y = 0; y < MapHeight; y++)
             for (int x = 0; x < MapWidth; x++)
                 spriteBatch.Draw(_tileset!,
                     new Rectangle(x * TileSize, y * TileSize, TileSize, TileSize),
                     new Rectangle(0, 0, TileSize, TileSize), Color.White);
+
+        // Blue exit zone overlay
+        spriteBatch.Draw(_pixel, ExitZone, new Color(30, 80, 220, 130));
 
         _barman?.Draw(spriteBatch);
         spriteBatch.Draw(_player!, _playerPos, null, Color.White);
@@ -149,4 +156,11 @@ public class PubScene : IScene
     }
 
     public void Unload() { }
+
+    private Texture2D CreatePixel()
+    {
+        var t = new Texture2D(_graphicsDevice, 1, 1);
+        t.SetData(new[] { Color.White });
+        return t;
+    }
 }
