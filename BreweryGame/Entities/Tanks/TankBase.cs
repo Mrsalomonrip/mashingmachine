@@ -37,6 +37,14 @@ public abstract class TankBase : ITank
     public float BrewingTimeMultiplier { get; set; } = 1.0f;
     private float StateDuration => BASE_STATE_DURATION * BrewingTimeMultiplier;
 
+    private float? _capacityOverride;
+    public float CapacityLitersOverride
+    {
+        set => _capacityOverride = value;
+    }
+    // Subclasses define abstract CapacityLiters; runtime override via equipment data wins
+    public float EffectiveCapacityLiters => _capacityOverride ?? CapacityLiters;
+
     protected TankBase(Vector2 position)
     {
         Position = position;

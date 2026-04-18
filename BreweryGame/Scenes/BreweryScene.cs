@@ -36,6 +36,9 @@ public class BreweryScene : IScene
     private readonly EconomyManager? _economy;
     private readonly MarketSystem? _market;
     private readonly ContractSystem? _contracts;
+    private readonly ExperienceManager? _experience;
+    private EquipmentRegistry? _equipmentRegistry;
+    private BuildingSystem? _buildingSystem;
 
     private TankManager? _tankManager;
     private InteractionManager? _interactionManager;
@@ -62,7 +65,8 @@ public class BreweryScene : IScene
 
     public BreweryScene(GraphicsDevice graphicsDevice, InputManager input,
         InventoryManager? inventory = null, EconomyManager? economy = null,
-        MarketSystem? market = null, ContractSystem? contracts = null)
+        MarketSystem? market = null, ContractSystem? contracts = null,
+        ExperienceManager? experience = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
@@ -70,6 +74,7 @@ public class BreweryScene : IScene
         _economy = economy;
         _market = market;
         _contracts = contracts;
+        _experience = experience;
         _cameraPosition = Vector2.Zero;
     }
 
@@ -108,32 +113,56 @@ public class BreweryScene : IScene
         _player = new Player(_input, new Vector2(100, 100));
         _player.LoadContent(content);
 
-        // Initialize tanks
+        // Initialize equipment registry and building system
+        _equipmentRegistry = new EquipmentRegistry(
+            "Content/Data/equipment.json",
+            "Content/Data/rooms.json");
+
+        var garageRoom = _equipmentRegistry.GetRoomById("garage")
+                         ?? new RoomData { Id = "garage", Name = "Garaż", GridW = 6, GridH = 5 };
+
+        _buildingSystem = new BuildingSystem(garageRoom);
+
+        const string layoutPath = "save/layout.json";
+        if (File.Exists(layoutPath))
+        {
+            _buildingSystem.LoadLayout(layoutPath, _equipmentRegistry);
+        }
+        else
+        {
+            // First-run default: one of each T1 item
+            CreateDefaultLayout(_buildingSystem, _equipmentRegistry);
+            _buildingSystem.SaveLayout(layoutPath);
+        }
+
+        // Initialize tanks from layout
         _tankManager = new TankManager();
-        var fermentator = new Fermentator(new Vector2(50, 150));
-        fermentator.LoadContent(content, "Sprites/Tanks/fermentator");
-        _tankManager.Add(fermentator, "fermentor_zone");
-        
-        var kettle = new Kettle(new Vector2(320, 150));
-        kettle.LoadContent(content, "Sprites/Tanks/kettle");
-        _tankManager.Add(kettle, "kettle_zone");
-        
-        var mashTun = new MashTun(new Vector2(80, 280));
-        mashTun.LoadContent(content, "Sprites/Tanks/mash-tun");
-        _tankManager.Add(mashTun, "mashtun_zone");
-        
-        var brightBeer = new BrightBeerTank(new Vector2(300, 280));
-        brightBeer.LoadContent(content, "Sprites/Tanks/bright-beer-tank");
-        _tankManager.Add(brightBeer, "bright_beer_zone");
+        const int CellSize = 48;
+        const int GridOffsetX = 32;
+        const int GridOffsetY = 32;
+
+        foreach (var placed in _buildingSystem.PlacedItems)
+        {
+            var worldPos = new Vector2(
+                GridOffsetX + placed.GridX * CellSize,
+                GridOffsetY + placed.GridY * CellSize);
+
+            var tank = CreateTankFromEquipment(placed.Equipment, worldPos, content);
+            if (tank != null)
+            {
+                var zoneId = $"{placed.Equipment.Id}_{placed.Id}";
+                _tankManager.Add(tank, zoneId);
+            }
+        }
 
         // Interaction and panel managers
         _interactionManager = new InteractionManager();
         _panelManager = new PanelManager(_input);
 
         // Register tank trigger zones — interaction handled in Update via E key
-        foreach (var zoneId in new[] { "fermentor_zone", "kettle_zone", "mashtun_zone", "bright_beer_zone" })
+        foreach (var placed in _buildingSystem.PlacedItems)
         {
-            var zId = zoneId; // capture for lambda
+            var zId = $"{placed.Equipment.Id}_{placed.Id}"; // capture for lambda
             _interactionManager.RegisterTrigger(
                 zId,
                 onEnter: () => { }, // E-key interaction handled in Update
@@ -481,6 +510,12 @@ public class BreweryScene : IScene
             float liters = bbt.CurrentLiters > 0 ? bbt.CurrentLiters : 10f;
             _inventory.AddFinishedBeer(bbt.Contents, liters);
             Console.WriteLine($"[Production] Completed: {liters}L of {bbt.Contents} is now finished beer (ready for bottling)");
+
+            // Award XP for completed batch
+            float styleMultiplier = GetStyleXpMultiplier(bbt.Contents);
+            int xpAwarded = (int)(10 * styleMultiplier);
+            _experience?.AddXp(xpAwarded);
+            Console.WriteLine($"[XP] Awarded {xpAwarded} XP for completing {bbt.Contents} batch");
             
             // Reset BBT
             bbt.AdvanceState(); // Move to Cleaning
@@ -630,6 +665,49 @@ public class BreweryScene : IScene
         var t = new Texture2D(_graphicsDevice, 1, 1);
         t.SetData(new[] { Color.White });
         return t;
+    }
+
+    private static void CreateDefaultLayout(BuildingSystem sys, EquipmentRegistry registry)
+    {
+        var fakeEconomy = new EconomyManager(float.MaxValue);
+        void TryPlace(string id, int x, int y)
+        {
+            var eq = registry.GetById(id);
+            if (eq != null) sys.Place(eq, x, y, fakeEconomy);
+        }
+        TryPlace("mashtun_t1",     0, 0);
+        TryPlace("kettle_t1",      2, 0);
+        TryPlace("fermentator_t1", 0, 2);
+        TryPlace("filling_t1",     2, 2);
+    }
+
+    private TankBase? CreateTankFromEquipment(EquipmentData eq, Vector2 position, ContentManager content)
+    {
+        TankBase? tank = eq.AsEquipmentType() switch
+        {
+            EquipmentType.MashTun         => new MashTun(position),
+            EquipmentType.Kettle          => new Kettle(position),
+            EquipmentType.BrewhouseSystem => new MashTun(position), // placeholder until BrewhouseSystem tank is added
+            EquipmentType.Fermentator     => new Fermentator(position),
+            EquipmentType.BrightBeerTank  => new BrightBeerTank(position),
+            _ => null
+        };
+
+        if (tank != null)
+        {
+            tank.BrewingTimeMultiplier = eq.BrewingTimeMultiplier;
+            tank.CapacityLitersOverride = eq.CapacityLiters;
+            tank.LoadContent(content);
+        }
+
+        return tank;
+    }
+
+    private float GetStyleXpMultiplier(string style)
+    {
+        // Complex styles (with additives) give 1.5×
+        var recipe = _recipes?.FirstOrDefault(r => r.Style == style);
+        return recipe?.DodatkiSzt > 0 ? 1.5f : 1.0f;
     }
 
     public void Unload()

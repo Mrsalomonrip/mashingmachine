@@ -21,6 +21,7 @@ public class Game1 : Game
     private EconomyManager _economyManager = null!;
     private MarketSystem _marketSystem = null!;
     private ContractSystem _contractSystem = null!;
+    private ExperienceManager _experienceManager = null!;
 
     private HudPanel? _hudPanel;
     private SpriteFont? _font;
@@ -42,6 +43,7 @@ public class Game1 : Game
         _sceneManager = new SceneManager();
         _inventoryManager = new InventoryManager();
         _economyManager = new EconomyManager();
+        _experienceManager = new ExperienceManager();
         base.Initialize();
     }
 
@@ -135,7 +137,7 @@ public class Game1 : Game
 
         // Start at ExteriorScene to allow navigation to Brewery and Pub
         var scene = new ExteriorScene(GraphicsDevice, _inputManager,
-            _inventoryManager, _economyManager, _marketSystem, _contractSystem);
+            _inventoryManager, _economyManager, _marketSystem, _contractSystem, _experienceManager);
         _sceneManager.SetScene(scene, Content);
     }
 
