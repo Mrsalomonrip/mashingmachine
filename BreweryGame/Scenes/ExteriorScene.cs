@@ -22,6 +22,7 @@ public class ExteriorScene : IScene
 
     private static readonly Rectangle BreweryZone = new Rectangle(0, 110, 100, 40);
     private static readonly Rectangle PubZone = new Rectangle(360, 110, 120, 40);
+    private static readonly Rectangle TownZone = new Rectangle(100, 130, 200, 30);
 
     public event Action<IScene, Vector2?>? OnRequestSceneChange;
 
@@ -56,6 +57,9 @@ public class ExteriorScene : IScene
 
         if (_playerPos.X > 360 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(new PubScene(_graphicsDevice, _input), null);
+
+        if (_playerPos.Y > 130 && _playerPos.X > 100 && _playerPos.X < 300)
+            OnRequestSceneChange?.Invoke(new TownScene(_graphicsDevice, _input), new Vector2(300, 40));
     }
 
     public void Draw(SpriteBatch spriteBatch)
@@ -73,6 +77,7 @@ public class ExteriorScene : IScene
         // Blue transition zone overlays
         spriteBatch.Draw(_pixel, BreweryZone, new Color(30, 80, 220, 130));
         spriteBatch.Draw(_pixel, PubZone, new Color(30, 80, 220, 130));
+        spriteBatch.Draw(_pixel, TownZone, new Color(30, 80, 220, 130));
 
         spriteBatch.Draw(_player!, _playerPos, null, Color.White);
 
