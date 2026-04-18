@@ -7,7 +7,7 @@ public class MashTun : TankBase
 {
     public MashTun(Vector2 position) : base(position) { }
     public override string Name => "Kadź zacierna";
-    public override TankType Type => TankType.Other;
+    public override TankType Type => TankType.MashTun;
     public override float CapacityLiters => 25f;
 
     // MashTun only: Empty → Preparing → Brewing → Ready → Cleaning (no Fermenting)

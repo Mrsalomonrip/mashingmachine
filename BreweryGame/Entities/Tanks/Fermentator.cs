@@ -7,7 +7,7 @@ public class Fermentator : TankBase
 {
     public Fermentator(Vector2 position) : base(position) { }
     public override string Name => "Fermentator";
-    public override TankType Type => TankType.Fermentor;
+    public override TankType Type => TankType.Fermentator;
     public override float CapacityLiters => 30f;
 
     // Fermentator only: Empty → Preparing → Fermenting → Ready → Cleaning (no Brewing)
