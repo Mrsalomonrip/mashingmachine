@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using BreweryGame.Entities.Tanks;
 
 namespace BreweryGame.Systems;
 
@@ -17,6 +18,8 @@ public class EquipmentData
     public float ThroughputLitersPerHour { get; init; }
     public float ReputationBonusPct { get; init; }
     public float SellPriceBonusPct { get; init; }
+    public TankType? TankType { get; init; }
+    public BrewEquipmentType? BrewEquipmentType { get; init; }
 
     public EquipmentType AsEquipmentType() =>
         System.Enum.Parse<EquipmentType>(Type, ignoreCase: true);
