@@ -22,6 +22,7 @@ public abstract class TankBase : ITank
     public TankState State { get; private set; } = TankState.Empty;
     public string Contents { get; set; } = "";
     public float CurrentLiters { get; set; } = 0f;
+    public bool AdditivesSkipped { get; set; } = false;
 
     protected TankBase(Vector2 position)
     {
@@ -36,6 +37,7 @@ public abstract class TankBase : ITank
         {
             Contents = "";
             CurrentLiters = 0f;
+            AdditivesSkipped = false;
         }
     }
 
@@ -46,6 +48,7 @@ public abstract class TankBase : ITank
         {
             Contents = "";
             CurrentLiters = 0f;
+            AdditivesSkipped = false;
         }
     }
 

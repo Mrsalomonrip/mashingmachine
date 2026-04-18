@@ -9,6 +9,7 @@ public interface ITank
     string Contents { get; set; }
     float CapacityLiters { get; }
     float CurrentLiters { get; set; }
+    bool AdditivesSkipped { get; set; }
     void AdvanceState();
     void SetState(TankState newState);
     Rectangle GetBounds();
