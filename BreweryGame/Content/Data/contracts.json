@@ -1,0 +1,5 @@
+[
+  { "beer_style": "Porter Ale", "liters": 30, "deadline_days": 7,  "reward_money": 90,  "penalty_reputation": 15 },
+  { "beer_style": "Lager",      "liters": 20, "deadline_days": 7,  "reward_money": 70,  "penalty_reputation": 10 },
+  { "beer_style": "Porter Ale", "liters": 50, "deadline_days": 14, "reward_money": 140, "penalty_reputation": 25 }
+]

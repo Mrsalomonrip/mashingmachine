@@ -1,0 +1,4 @@
+[
+  { "style": "Porter Ale", "slod_kg": 5, "chmiel_g": 20, "drozde_op": 1, "dodatki_szt": 2 },
+  { "style": "Lager",      "slod_kg": 4, "chmiel_g": 15, "drozde_op": 1 }
+]

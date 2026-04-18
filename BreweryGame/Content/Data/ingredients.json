@@ -1,0 +1,7 @@
+[
+  { "type": "Slod",    "unit": "1kg",  "base_price": 4.0  },
+  { "type": "Chmiel",  "unit": "10g",  "base_price": 8.0  },
+  { "type": "Drozde",  "unit": "1op",  "base_price": 6.0  },
+  { "type": "Butelki", "unit": "12szt","base_price": 5.0  },
+  { "type": "Dodatki", "unit": "1op",  "base_price": 10.0 }
+]

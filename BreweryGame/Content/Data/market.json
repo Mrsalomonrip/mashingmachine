@@ -1,0 +1,17 @@
+{
+  "saturation_threshold_liters": 20,
+  "saturation_base_days": 3,
+  "elasticity_coefficient": 0.05,
+  "daily_pressure_decay": 0.15,
+  "season_modifiers": {
+    "Slod":    { "Wiosna": 1.0, "Lato": 0.9, "Jesien": 1.2, "Zima": 1.3 },
+    "Chmiel":  { "Wiosna": 1.0, "Lato": 1.3, "Jesien": 0.8, "Zima": 1.1 },
+    "Drozde":  { "Wiosna": 1.0, "Lato": 1.0, "Jesien": 1.0, "Zima": 1.1 },
+    "Butelki": { "Wiosna": 1.0, "Lato": 1.0, "Jesien": 1.0, "Zima": 1.0 },
+    "Dodatki": { "Wiosna": 1.1, "Lato": 1.3, "Jesien": 0.9, "Zima": 1.0 }
+  },
+  "beer_sell_prices": {
+    "Porter Ale": 4.5,
+    "Lager":      3.0
+  }
+}
