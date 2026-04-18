@@ -25,8 +25,17 @@ public class SceneManager
 
     private void HandleSceneChange(IScene nextScene, Vector2? spawnPoint)
     {
-        if (_content != null)
-            SetScene(nextScene, _content, spawnPoint);
+        if (_content == null)
+            return;
+
+        // null signals "go back" — currently unused because callers supply
+        // a return-scene factory, but kept as a safety net. Without a factory
+        // there is no way to reconstruct the previous scene, so we simply
+        // ignore the request rather than crash.
+        if (nextScene == null)
+            return;
+
+        SetScene(nextScene, _content, spawnPoint);
     }
 
     public void Update(GameTime gameTime) => _activeScene?.Update(gameTime);

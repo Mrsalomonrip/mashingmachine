@@ -377,6 +377,28 @@ public class BreweryScene : IScene
                                           PLAYER_SIZE, PLAYER_SIZE);
         _collisionSystem.UpdateTriggers(currentBounds);
 
+        // B key: open BuildScene (only when no panel is open)
+        if (!(_panelManager?.HasOpenPanel ?? false) &&
+            _input.IsPressed(Microsoft.Xna.Framework.Input.Keys.B) &&
+            _equipmentRegistry != null && _buildingSystem != null)
+        {
+            const string layoutPath = "save/layout.json";
+            var graphicsDevice = _graphicsDevice;
+            var input = _input;
+            var inventory = _inventory;
+            var economy = _economy;
+            var market = _market;
+            var contracts = _contracts;
+            var experience = _experience;
+            var buildScene = new BuildScene(
+                graphicsDevice, input, economy, experience,
+                _equipmentRegistry, _buildingSystem, layoutPath,
+                returnSceneFactory: () => new BreweryScene(
+                    graphicsDevice, input, inventory, economy, market, contracts, experience));
+            OnRequestSceneChange?.Invoke(buildScene, null);
+            return;
+        }
+
         bool panelWasOpen = _panelManager?.HasOpenPanel ?? false;
         _panelManager?.Update(gameTime);
 

@@ -21,6 +21,7 @@ public class BuildScene : IScene
     private readonly EquipmentRegistry _registry;
     private readonly BuildingSystem _buildingSystem;
     private readonly string _layoutPath;
+    private readonly Func<IScene>? _returnSceneFactory;
 
     private BuildGridRenderer? _gridRenderer;
     private BuildShopPanel? _shopPanel;
@@ -39,7 +40,8 @@ public class BuildScene : IScene
     public BuildScene(GraphicsDevice graphicsDevice, InputManager input,
                       EconomyManager? economy, ExperienceManager? xp,
                       EquipmentRegistry registry, BuildingSystem buildingSystem,
-                      string layoutPath)
+                      string layoutPath,
+                      Func<IScene>? returnSceneFactory = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
@@ -48,6 +50,7 @@ public class BuildScene : IScene
         _registry = registry;
         _buildingSystem = buildingSystem;
         _layoutPath = layoutPath;
+        _returnSceneFactory = returnSceneFactory;
     }
 
     public void LoadContent(ContentManager content, Vector2? spawnPoint = null)
@@ -231,7 +234,15 @@ public class BuildScene : IScene
     private void ExitBuildScene()
     {
         _buildingSystem.SaveLayout(_layoutPath);
-        OnRequestSceneChange?.Invoke(null!, null); // null signals "go back" - SceneManager handles this
+        if (_returnSceneFactory != null)
+        {
+            OnRequestSceneChange?.Invoke(_returnSceneFactory(), null);
+        }
+        else
+        {
+            // Fallback "go back" signal - SceneManager handles null
+            OnRequestSceneChange?.Invoke(null!, null);
+        }
     }
 
     private int? GetPlacedItemAtCursor()
