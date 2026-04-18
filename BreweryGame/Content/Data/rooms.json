@@ -1,0 +1,6 @@
+[
+  { "id": "garage",     "name": "Garaż",       "grid_w": 6,  "grid_h": 5,  "cost": 0,       "xp_required": 0       },
+  { "id": "workshop",   "name": "Warsztat",    "grid_w": 10, "grid_h": 8,  "cost": 20000,   "xp_required": 1000   },
+  { "id": "small_hall", "name": "Mała hala",   "grid_w": 16, "grid_h": 12, "cost": 800000,  "xp_required": 50000  },
+  { "id": "large_hall", "name": "Wielka hala", "grid_w": 24, "grid_h": 18, "cost": 2500000, "xp_required": 2000000 }
+]
