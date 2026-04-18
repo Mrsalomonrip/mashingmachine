@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
 using System.Xml.Linq;
 using System.Linq;
 using BreweryGame.Core;
 using BreweryGame.Entities;
 using BreweryGame.Entities.Tanks;
+using BreweryGame.Systems;
 using BreweryGame.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -29,11 +32,17 @@ public class BreweryScene : IScene
     private Player? _player;
     private Texture2D? _tileset;
     
+    private readonly InventoryManager? _inventory;
+    private readonly EconomyManager? _economy;
+    private readonly MarketSystem? _market;
+
     private TankManager? _tankManager;
     private InteractionManager? _interactionManager;
     private PanelManager? _panelManager;
+    private BreweryHudPanel? _breweryHudPanel;
     private SpriteFont? _font;
     private Texture2D? _pixel;
+    private List<RecipeData>? _recipes;
     private static readonly Rectangle ExitZone = new Rectangle(200, 360, 80, 24);
 
     // Map data
@@ -50,10 +59,15 @@ public class BreweryScene : IScene
     // Player configuration
     private const int PLAYER_SIZE = 16;  // Must match sprite dimensions
 
-    public BreweryScene(GraphicsDevice graphicsDevice, InputManager input)
+    public BreweryScene(GraphicsDevice graphicsDevice, InputManager input,
+        InventoryManager? inventory = null, EconomyManager? economy = null,
+        MarketSystem? market = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
+        _inventory = inventory;
+        _economy = economy;
+        _market = market;
         _cameraPosition = Vector2.Zero;
     }
 
@@ -62,6 +76,20 @@ public class BreweryScene : IScene
         // Load tileset texture
         _tileset = content.Load<Texture2D>("Sprites/tileset-16x16");
         _font = content.Load<SpriteFont>("Fonts/default");
+        _breweryHudPanel = new BreweryHudPanel(_input, _font);
+
+        // Load recipes from JSON
+        try
+        {
+            var recipesJson = File.ReadAllText("Content/Data/recipes.json");
+            _recipes = JsonSerializer.Deserialize<List<RecipeData>>(recipesJson,
+                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[BreweryScene] Failed to load recipes: {ex.Message}");
+            _recipes = new List<RecipeData>();
+        }
 
         // Load and parse Tiled map from XML
         LoadTiledMap("Content/Maps/brewery.tmx");
@@ -100,16 +128,13 @@ public class BreweryScene : IScene
         _interactionManager = new InteractionManager();
         _panelManager = new PanelManager(_input);
 
-        // Register tank trigger zones
+        // Register tank trigger zones — interaction handled in Update via E key
         foreach (var zoneId in new[] { "fermentor_zone", "kettle_zone", "mashtun_zone", "bright_beer_zone" })
         {
             var zId = zoneId; // capture for lambda
             _interactionManager.RegisterTrigger(
                 zId,
-                onEnter: () => {
-                    var tank = _tankManager.GetByZone(zId);
-                    if (tank != null) _panelManager.Open(new TankPanel(tank, _input, _font));
-                },
+                onEnter: () => { }, // E-key interaction handled in Update
                 onExit: () => _panelManager.CloseAll()
             );
         }
@@ -118,7 +143,7 @@ public class BreweryScene : IScene
         _interactionManager.RegisterTrigger(
             "wyjscie_na_zewnatrz",
             onEnter: () => OnRequestSceneChange?.Invoke(
-                new ExteriorScene(_graphicsDevice, _input),
+                new ExteriorScene(_graphicsDevice, _input, _inventory, _economy, _market),
                 new Vector2(200, 64) // spawn near brewery door in exterior
             )
         );
@@ -353,7 +378,19 @@ public class BreweryScene : IScene
 
                         if (playerBoundsForTanks.Intersects(tankZone) && _input.IsPressed(Microsoft.Xna.Framework.Input.Keys.E))
                         {
-                            _panelManager?.Open(new TankPanel(tank, _input, _font));
+                            IPanel panel = tank switch
+                            {
+                                MashTun mash when mash.State == TankState.Empty && _inventory != null =>
+                                    new StartBatchPanel(mash, _inventory, _input, _font, _recipes ?? new List<RecipeData>()),
+                                Fermentator ferm when ferm.State == TankState.Brewing && _inventory != null =>
+                                    ShouldShowAdditivesPanel(ferm)
+                                        ? new AdditivesPanel(ferm, _inventory, _input, _font, GetAdditivesRequired(ferm.Contents))
+                                        : (IPanel)new TankPanel(ferm, _input, _font),
+                                BrightBeerTank bbt when bbt.State == TankState.Ready && _inventory != null =>
+                                    new BottlingPanel(bbt, _inventory, _input, _font),
+                                _ => new TankPanel(tank, _input, _font)
+                            };
+                            _panelManager?.Open(panel);
                             break;
                         }
                     }
@@ -363,6 +400,20 @@ public class BreweryScene : IScene
 
         // Update camera to follow player
         UpdateCamera();
+
+        _breweryHudPanel?.Update(gameTime);
+    }
+
+    private bool ShouldShowAdditivesPanel(Fermentator ferm)
+    {
+        var recipe = _recipes?.FirstOrDefault(r => r.Style == ferm.Contents);
+        return recipe != null && recipe.DodatkiSzt > 0 && _inventory != null
+            && !ferm.AdditivesSkipped;
+    }
+
+    private int GetAdditivesRequired(string style)
+    {
+        return _recipes?.FirstOrDefault(r => r.Style == style)?.DodatkiSzt ?? 0;
     }
 
     private void UpdateCamera()
@@ -442,6 +493,9 @@ public class BreweryScene : IScene
 
         // Draw UI panels (screen-space, no camera)
         _panelManager?.Draw(spriteBatch, _graphicsDevice);
+
+        // Draw brewery-specific HUD
+        _breweryHudPanel?.Draw(spriteBatch, _graphicsDevice);
     }
 
     private void DrawTileLayer(List<List<int>> tileGrid, SpriteBatch spriteBatch)

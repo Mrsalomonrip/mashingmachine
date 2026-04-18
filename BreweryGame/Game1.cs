@@ -3,6 +3,7 @@ using System.Text.Json;
 using BreweryGame.Core;
 using BreweryGame.Scenes;
 using BreweryGame.Systems;
+using BreweryGame.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -19,6 +20,9 @@ public class Game1 : Game
     private EconomyManager _economyManager = null!;
     private MarketSystem _marketSystem = null!;
     private ContractSystem _contractSystem = null!;
+
+    private HudPanel? _hudPanel;
+    private SpriteFont? _font;
 
     public Game1()
     {
@@ -77,8 +81,12 @@ public class Game1 : Game
 
         _contractSystem = new ContractSystem(_economyManager, _inventoryManager);
 
+        _font = Content.Load<SpriteFont>("Fonts/default");
+        _hudPanel = new HudPanel(_economyManager, _inventoryManager, _font);
+
         // Start at ExteriorScene to allow navigation to Brewery and Pub
-        var scene = new ExteriorScene(GraphicsDevice, _inputManager);
+        var scene = new ExteriorScene(GraphicsDevice, _inputManager,
+            _inventoryManager, _economyManager, _marketSystem, _contractSystem);
         _sceneManager.SetScene(scene, Content);
     }
 
@@ -93,6 +101,7 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(new Color(30, 30, 40));
         _sceneManager.Draw(_spriteBatch);
+        _hudPanel?.Draw(_spriteBatch, GraphicsDevice);
         base.Draw(gameTime);
     }
 }

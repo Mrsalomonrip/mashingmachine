@@ -5,6 +5,8 @@ using System.Linq;
 using BreweryGame.Core;
 using BreweryGame.Entities;
 using BreweryGame.Entities.NPCs;
+using BreweryGame.Systems;
+using BreweryGame.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -22,12 +24,17 @@ public class TownScene : IScene
 
     private readonly GraphicsDevice _graphicsDevice;
     private readonly InputManager _input;
+    private readonly InventoryManager? _inventory;
+    private readonly EconomyManager? _economy;
+    private readonly MarketSystem? _market;
+    private readonly ContractSystem? _contracts;
 
     private CollisionSystem? _collisionSystem;
     private Player? _player;
     private Texture2D? _tileset;
     private SpriteFont? _font;
     private Texture2D? _pixel;
+    private PanelManager? _panelManager;
 
     private DostawcaNPC? _dostawca;
     private KlientNPC? _klient;
@@ -49,10 +56,16 @@ public class TownScene : IScene
     // Interaction hint state
     private string? _activeHint;
 
-    public TownScene(GraphicsDevice graphicsDevice, InputManager input)
+    public TownScene(GraphicsDevice graphicsDevice, InputManager input,
+        InventoryManager? inventory = null, EconomyManager? economy = null,
+        MarketSystem? market = null, ContractSystem? contracts = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
+        _inventory = inventory;
+        _economy = economy;
+        _market = market;
+        _contracts = contracts;
         _cameraPosition = Vector2.Zero;
     }
 
@@ -84,6 +97,8 @@ public class TownScene : IScene
         _collisionSystem.OnTriggerEnter += HandleTriggerEnter;
         _collisionSystem.OnTriggerExit += HandleTriggerExit;
 
+        _panelManager = new PanelManager(_input);
+
         UpdateCamera();
     }
 
@@ -93,7 +108,7 @@ public class TownScene : IScene
         {
             case "wyjscie_z_miasta":
                 OnRequestSceneChange?.Invoke(
-                    new ExteriorScene(_graphicsDevice, _input),
+                    new ExteriorScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
                     new Vector2(200, 100));
                 break;
 
@@ -269,10 +284,18 @@ public class TownScene : IScene
         if (_activeHint != null && _input.IsPressed(Keys.E))
         {
             if (_activeHint == "[E] Sklep")
-                Console.WriteLine("[Town] ShopPanel TODO");
+            {
+                if (_inventory != null && _economy != null && _market != null)
+                    _panelManager?.Open(new ShopPanel(_inventory, _economy, _market, _input, _font));
+            }
             else if (_activeHint == "[E] Biuro")
-                Console.WriteLine("[Town] ClientPanel TODO");
+            {
+                if (_inventory != null && _economy != null && _market != null && _contracts != null)
+                    _panelManager?.Open(new ClientPanel(_inventory, _economy, _market, _contracts, _input, _font));
+            }
         }
+
+        _panelManager?.Update(gameTime);
 
         UpdateCamera();
     }
@@ -320,6 +343,9 @@ public class TownScene : IScene
         }
 
         spriteBatch.End();
+
+        // Draw UI panels (screen-space, no camera)
+        _panelManager?.Draw(spriteBatch, _graphicsDevice);
     }
 
     private void DrawTileLayer(List<List<int>> tileGrid, SpriteBatch spriteBatch)

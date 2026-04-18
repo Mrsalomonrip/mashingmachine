@@ -1,5 +1,6 @@
 using System;
 using BreweryGame.Core;
+using BreweryGame.Systems;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -11,6 +12,10 @@ public class ExteriorScene : IScene
 {
     private readonly GraphicsDevice _graphicsDevice;
     private readonly InputManager _input;
+    private readonly InventoryManager? _inventory;
+    private readonly EconomyManager? _economy;
+    private readonly MarketSystem? _market;
+    private readonly ContractSystem? _contracts;
     private Texture2D? _tileset;
     private Texture2D? _player;
     private Texture2D? _pixel;
@@ -26,10 +31,16 @@ public class ExteriorScene : IScene
 
     public event Action<IScene, Vector2?>? OnRequestSceneChange;
 
-    public ExteriorScene(GraphicsDevice graphicsDevice, InputManager input)
+    public ExteriorScene(GraphicsDevice graphicsDevice, InputManager input,
+        InventoryManager? inventory = null, EconomyManager? economy = null,
+        MarketSystem? market = null, ContractSystem? contracts = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
+        _inventory = inventory;
+        _economy = economy;
+        _market = market;
+        _contracts = contracts;
     }
 
     public void LoadContent(ContentManager content, Vector2? spawnPoint = null)
@@ -53,13 +64,17 @@ public class ExteriorScene : IScene
         }
 
         if (_playerPos.X < 100 && _playerPos.Y > 110 && _playerPos.Y < 150)
-            OnRequestSceneChange?.Invoke(new BreweryScene(_graphicsDevice, _input), new Vector2(240, 320));
+            OnRequestSceneChange?.Invoke(
+                new BreweryScene(_graphicsDevice, _input, _inventory, _economy, _market),
+                new Vector2(240, 320));
 
         if (_playerPos.X > 360 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(new PubScene(_graphicsDevice, _input), null);
 
         if (_playerPos.Y > 130 && _playerPos.X > 100 && _playerPos.X < 300)
-            OnRequestSceneChange?.Invoke(new TownScene(_graphicsDevice, _input), new Vector2(300, 40));
+            OnRequestSceneChange?.Invoke(
+                new TownScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
+                new Vector2(300, 40));
     }
 
     public void Draw(SpriteBatch spriteBatch)
