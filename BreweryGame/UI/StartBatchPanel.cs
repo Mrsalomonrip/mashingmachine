@@ -42,8 +42,10 @@ public class StartBatchPanel : IPanel
     private bool CanStart()
     {
         var r = CurrentRecipe;
+        // Chmiel: convert grams to 10g units
+        int chmielUnits = (r.ChmielG + 9) / 10; // Round up
         return _inventory.GetIngredient(IngredientType.Slod) >= r.SlodKg &&
-               _inventory.GetIngredient(IngredientType.Chmiel) >= r.ChmielG &&
+               _inventory.GetIngredient(IngredientType.Chmiel) >= chmielUnits &&
                _inventory.GetIngredient(IngredientType.Drozde) >= r.DrozdeOp;
     }
 
@@ -107,9 +109,15 @@ public class StartBatchPanel : IPanel
     {
         var r = CurrentRecipe;
         _inventory.ConsumeIngredient(IngredientType.Slod, r.SlodKg);
-        _inventory.ConsumeIngredient(IngredientType.Chmiel, r.ChmielG);
+        // Chmiel: convert grams to 10g units (20g = 2 units)
+        int chmielUnits = (r.ChmielG + 9) / 10; // Round up (ceiling division)
+        _inventory.ConsumeIngredient(IngredientType.Chmiel, chmielUnits);
         _inventory.ConsumeIngredient(IngredientType.Drozde, r.DrozdeOp);
+        
+        // MashTun creates mash (10 liters per batch)
+        _tank.Product = ProductType.Mash;
         _tank.Contents = r.Style;
+        _tank.CurrentLiters = 10f;
         _tank.AdvanceState();
         Close();
     }
@@ -166,9 +174,10 @@ public class StartBatchPanel : IPanel
         DrawIngredientRow(spriteBatch, padding, ingredientsY + 20,
             $"Slod    {r.SlodKg}kg", IngredientType.Slod, r.SlodKg);
 
-        // Chmiel
+        // Chmiel - convert grams to units (10g per unit)
+        int chmielUnits = (r.ChmielG + 9) / 10; // Round up
         DrawIngredientRow(spriteBatch, padding, ingredientsY + 38,
-            $"Chmiel  {r.ChmielG}g", IngredientType.Chmiel, r.ChmielG);
+            $"Chmiel  {r.ChmielG}g ({chmielUnits} j.)", IngredientType.Chmiel, chmielUnits);
 
         // Drozde
         DrawIngredientRow(spriteBatch, padding, ingredientsY + 56,

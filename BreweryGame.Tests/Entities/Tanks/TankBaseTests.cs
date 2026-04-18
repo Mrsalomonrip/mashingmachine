@@ -9,6 +9,7 @@ class TestTank : TankBase
 {
     public TestTank() : base(Vector2.Zero) { }
     public override string Name => "TestTank";
+    public override TankType Type => TankType.Other;
     public override float CapacityLiters => 10f;
 }
 

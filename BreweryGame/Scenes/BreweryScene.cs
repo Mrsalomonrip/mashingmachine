@@ -376,7 +376,7 @@ public class BreweryScene : IScene
                             {
                                 MashTun mash when mash.State == TankState.Empty && _inventory != null =>
                                     new StartBatchPanel(mash, _inventory, _input, _font, _recipes ?? new List<RecipeData>()),
-                                Fermentator ferm when ferm.State == TankState.Brewing && _inventory != null =>
+                                Fermentator ferm when ferm.State == TankState.Fermenting && _inventory != null =>
                                     ShouldShowAdditivesPanel(ferm)
                                         ? new AdditivesPanel(ferm, _inventory, _input, _font, GetAdditivesRequired(ferm.Contents))
                                         : (IPanel)new TankPanel(ferm, _input, _font),
@@ -395,7 +395,99 @@ public class BreweryScene : IScene
         // Update camera to follow player
         UpdateCamera();
 
+        // Update tanks (auto-advance state based on timer)
+        _tankManager?.Update(gameTime);
+
+        // Process fermentation: transfer products between tanks
+        ProcessFermentation();
+
         _breweryHudPanel?.Update(gameTime);
+    }
+
+    private void ProcessFermentation()
+    {
+        if (_tankManager is null || _inventory is null)
+            return;
+
+        var allTanks = _tankManager.GetAllTanks().ToList();
+        
+        // Find specific tanks
+        var mashTun = allTanks.FirstOrDefault(t => t is MashTun) as TankBase;
+        var kettle = allTanks.FirstOrDefault(t => t is Kettle) as TankBase;
+        var fermentator = allTanks.FirstOrDefault(t => t is Fermentator) as TankBase;
+        var bbt = allTanks.FirstOrDefault(t => t is BrightBeerTank) as TankBase;
+
+        // Step 1: MashTun (Ready with Mash) → Kettle (Empty)
+        if (mashTun?.State == TankState.Ready && mashTun?.Product == ProductType.Mash && 
+            kettle?.State == TankState.Empty && kettle?.Product == ProductType.Empty)
+        {
+            // Transfer mash to kettle for boiling
+            kettle.Product = ProductType.Mash;
+            kettle.Contents = mashTun.Contents;
+            kettle.CurrentLiters = mashTun.CurrentLiters;
+            kettle.AdvanceState(); // Start boiling
+            
+            Console.WriteLine($"[Production] {kettle.CurrentLiters}L {kettle.Contents} mash moved to Kettle for boiling");
+            
+            // Reset MashTun
+            mashTun.AdvanceState(); // Move to Cleaning
+            mashTun.Product = ProductType.Empty;
+            mashTun.Contents = "";
+            mashTun.CurrentLiters = 0f;
+        }
+        
+        // Step 2: Kettle (Ready with Mash) → Fermentator (Empty)
+        // Mash becomes Wort after boiling
+        if (kettle?.State == TankState.Ready && kettle?.Product == ProductType.Mash && 
+            fermentator?.State == TankState.Empty && fermentator?.Product == ProductType.Empty)
+        {
+            // Convert mash to wort during transfer
+            fermentator.Product = ProductType.Wort;
+            fermentator.Contents = kettle.Contents;
+            fermentator.CurrentLiters = kettle.CurrentLiters;
+            fermentator.AdvanceState(); // Start fermentation
+            
+            Console.WriteLine($"[Production] {fermentator.CurrentLiters}L {fermentator.Contents} wort started fermentation");
+            
+            // Reset kettle
+            kettle.AdvanceState(); // Move to Cleaning
+            kettle.Product = ProductType.Empty;
+            kettle.Contents = "";
+            kettle.CurrentLiters = 0f;
+        }
+        
+        // Step 3: Fermentator (Ready with Wort) → BBT (Empty)
+        if (fermentator?.State == TankState.Ready && fermentator?.Product == ProductType.Wort && 
+            bbt?.State == TankState.Empty && bbt?.Product == ProductType.Empty)
+        {
+            // Convert wort to young beer during transfer
+            bbt.Product = ProductType.YoungBeer;
+            bbt.Contents = fermentator.Contents;
+            bbt.CurrentLiters = fermentator.CurrentLiters;
+            bbt.AdvanceState(); // Start maturation
+            
+            Console.WriteLine($"[Production] {bbt.CurrentLiters}L {bbt.Contents} young beer started maturation in BBT");
+            
+            // Reset fermentator
+            fermentator.AdvanceState(); // Move to Cleaning
+            fermentator.Product = ProductType.Empty;
+            fermentator.Contents = "";
+            fermentator.CurrentLiters = 0f;
+        }
+        
+        // Step 4: BBT (Ready with YoungBeer) → Inventory as Finished Beer
+        if (bbt?.State == TankState.Ready && bbt?.Product == ProductType.YoungBeer)
+        {
+            float liters = bbt.CurrentLiters > 0 ? bbt.CurrentLiters : 10f;
+            _inventory.AddFinishedBeer(bbt.Contents, liters);
+            Console.WriteLine($"[Production] Completed: {liters}L of {bbt.Contents} is now finished beer (ready for bottling)");
+            
+            // Reset BBT
+            bbt.AdvanceState(); // Move to Cleaning
+            bbt.Product = ProductType.Empty;
+            bbt.Contents = "";
+            bbt.CurrentLiters = 0f;
+        }
     }
 
     private bool ShouldShowAdditivesPanel(Fermentator ferm)
@@ -453,6 +545,10 @@ public class BreweryScene : IScene
         // Draw tanks inside the camera transform
         spriteBatch.Begin(transformMatrix: cameraMatrix, samplerState: SamplerState.PointClamp);
         _tankManager?.Draw(spriteBatch);
+        _tankManager?.DrawStateLabels(spriteBatch, _font);
+        
+        // Draw product flow lines between tanks
+        _tankManager?.DrawProductFlow(spriteBatch, _pixel);
 
         // Draw tank interaction hints
         if (_font != null && !(_panelManager?.HasOpenPanel ?? false) && _player != null)

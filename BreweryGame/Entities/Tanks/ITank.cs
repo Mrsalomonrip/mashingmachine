@@ -5,8 +5,10 @@ namespace BreweryGame.Entities.Tanks;
 public interface ITank
 {
     string Name { get; }
+    TankType Type { get; }
     TankState State { get; }
-    string Contents { get; set; }
+    ProductType Product { get; set; }
+    string Contents { get; set; }  // Beer style (e.g., "Porter Ale")
     float CapacityLiters { get; }
     float CurrentLiters { get; set; }
     bool AdditivesSkipped { get; set; }

@@ -287,11 +287,19 @@ public class TownScene : IScene
             {
                 if (_inventory != null && _economy != null && _market != null)
                     _panelManager?.Open(new ShopPanel(_inventory, _economy, _market, _input, _font));
+                else
+                    Console.WriteLine("[Town] Shop panel NOT opened - missing dependencies");
             }
             else if (_activeHint == "[E] Biuro")
             {
+                Console.WriteLine($"[Town] Attempting to open ClientPanel. Inventory={_inventory != null}, Economy={_economy != null}, Market={_market != null}, Contracts={_contracts != null}");
                 if (_inventory != null && _economy != null && _market != null && _contracts != null)
+                {
                     _panelManager?.Open(new ClientPanel(_inventory, _economy, _market, _contracts, _input, _font));
+                    Console.WriteLine("[Town] ClientPanel opened successfully");
+                }
+                else
+                    Console.WriteLine("[Town] ClientPanel NOT opened - missing dependencies");
             }
         }
 

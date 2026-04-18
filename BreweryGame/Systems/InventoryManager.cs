@@ -8,11 +8,13 @@ public enum IngredientType { Slod, Chmiel, Drozde, Butelki, Dodatki }
 public class InventoryManager
 {
     private Dictionary<IngredientType, int> ingredients;
+    private Dictionary<string, float> wort;  // Brzeczka w stanie przygotowania
     private Dictionary<string, float> finishedBeer;
 
     public InventoryManager()
     {
         ingredients = new Dictionary<IngredientType, int>();
+        wort = new Dictionary<string, float>();
         finishedBeer = new Dictionary<string, float>();
 
         // Initialize all ingredient types to 0
@@ -71,6 +73,33 @@ public class InventoryManager
         finishedBeer[style] -= liters;
         return true;
     }
+
+    // Wort (brzeczka) management
+    public void AddWort(string style, float liters)
+    {
+        if (!wort.ContainsKey(style))
+            wort[style] = 0;
+        wort[style] += liters;
+    }
+
+    public float GetWort(string style)
+    {
+        return wort.ContainsKey(style) ? wort[style] : 0f;
+    }
+
+    public bool ConsumeWort(string style, float liters)
+    {
+        if (!wort.ContainsKey(style))
+            return false;
+
+        if (wort[style] < liters)
+            return false;
+
+        wort[style] -= liters;
+        return true;
+    }
+
+    public IReadOnlyDictionary<string, float> AllWort => wort.AsReadOnly();
 
     public IReadOnlyDictionary<string, float> AllFinishedBeer => finishedBeer.AsReadOnly();
 }
