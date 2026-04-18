@@ -8,7 +8,8 @@
       "Bash(cmd.exe /c \"where dotnet 2>&1\")",
       "Bash(cmd.exe /c \"where dotnet && dotnet --version\")",
       "Bash(cmd.exe /c \"dotnet --version\")",
-      "Bash(cmd.exe /c \"dotnet --version 2>&1 & echo exit:%errorlevel%\")"
+      "Bash(cmd.exe /c \"dotnet --version 2>&1 & echo exit:%errorlevel%\")",
+      "Read(//f/Projekty/**)"
     ]
   }
 }
