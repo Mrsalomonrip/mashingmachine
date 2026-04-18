@@ -28,7 +28,14 @@ public abstract class TankBase : ITank
 
     // Auto-advance timer
     private float _stateTimer = 0f;
-    private const float STATE_DURATION = 5f; // 5 seconds between state changes
+    private const float BASE_STATE_DURATION = 5f;
+
+    /// <summary>
+    /// Multiplier from equipment tier. T1=3.0 (3x slower), T5=0.6 (40% faster).
+    /// Effective duration = BASE_STATE_DURATION * BrewingTimeMultiplier.
+    /// </summary>
+    public float BrewingTimeMultiplier { get; set; } = 1.0f;
+    private float StateDuration => BASE_STATE_DURATION * BrewingTimeMultiplier;
 
     protected TankBase(Vector2 position)
     {
@@ -69,7 +76,7 @@ public abstract class TankBase : ITank
         if (Product != ProductType.Empty && State != TankState.Empty && State != TankState.Cleaning)
         {
             _stateTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (_stateTimer >= STATE_DURATION)
+            if (_stateTimer >= StateDuration)
             {
                 AdvanceState();
             }
