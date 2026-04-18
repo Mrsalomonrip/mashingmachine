@@ -67,4 +67,37 @@ public class ExperienceManagerTests
         var xp = new ExperienceManager();
         Assert.True(xp.IsEquipmentUnlocked(0));
     }
+
+    [Fact]
+    public void Level_StaysAtOneBeforeThreshold()
+    {
+        var xp = new ExperienceManager();
+        xp.AddXp(49);
+        Assert.Equal(1, xp.Level);
+    }
+
+    [Fact]
+    public void AddXp_IgnoresZero()
+    {
+        var xp = new ExperienceManager();
+        xp.AddXp(0);
+        Assert.Equal(0, xp.TotalXp);
+    }
+
+    [Fact]
+    public void AddXp_IgnoresNegative()
+    {
+        var xp = new ExperienceManager();
+        xp.AddXp(-10);
+        Assert.Equal(0, xp.TotalXp);
+    }
+
+    [Fact]
+    public void LevelLabel_ReturnsCorrectPolishName()
+    {
+        var xp = new ExperienceManager();
+        Assert.Equal("Hobbysta", xp.LevelLabel);
+        xp.AddXp(2500);
+        Assert.Equal("Mistrz Piwowarstwa", xp.LevelLabel);
+    }
 }
