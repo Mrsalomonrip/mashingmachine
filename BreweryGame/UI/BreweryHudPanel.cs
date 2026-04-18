@@ -54,13 +54,16 @@ public class BreweryHudPanel
                 _stubMessage = null;
         }
 
-        // Check F1, F2, F3 keys
-        if (_input.IsPressed(Keys.F1))
-            ShowStubMessage();
-        else if (_input.IsPressed(Keys.F2))
-            ShowStubMessage();
-        else if (_input.IsPressed(Keys.F3))
-            ShowStubMessage();
+        // Check F1, F2, F3 keys (only if input is not blocked)
+        if (!_input.IsBlocked)
+        {
+            if (_input.IsPressed(Keys.F1))
+                ShowStubMessage();
+            else if (_input.IsPressed(Keys.F2))
+                ShowStubMessage();
+            else if (_input.IsPressed(Keys.F3))
+                ShowStubMessage();
+        }
 
         // Check mouse clicks on buttons
         var mousePos = _input.MousePosition;

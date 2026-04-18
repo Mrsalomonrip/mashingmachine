@@ -65,7 +65,7 @@ public class ExteriorScene : IScene
 
         if (_playerPos.X < 100 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(
-                new BreweryScene(_graphicsDevice, _input, _inventory, _economy, _market),
+                new BreweryScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
                 new Vector2(240, 320));
 
         if (_playerPos.X > 360 && _playerPos.Y > 110 && _playerPos.Y < 150)

@@ -50,8 +50,6 @@ public class ShopPanel : IPanel
         "Dodatki (1op)",
     };
 
-    private static readonly int[] IngredientPrices = { 4, 8, 6, 5, 10 };
-
     public bool IsOpen { get; private set; } = true;
 
     public ShopPanel(InventoryManager inventory, EconomyManager economy, MarketSystem market,

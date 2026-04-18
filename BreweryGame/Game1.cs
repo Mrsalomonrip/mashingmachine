@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using BreweryGame.Core;
@@ -48,6 +49,24 @@ public class Game1 : Game
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
+        // Load ingredient base prices from JSON
+        var ingredientJson = System.IO.File.ReadAllText("Content/Data/ingredients.json");
+        using var ingredientDoc = JsonDocument.Parse(ingredientJson);
+        var ingredientRoot = ingredientDoc.RootElement;
+        
+        var ingredientBasePrices = new Dictionary<IngredientType, float>();
+        if (ingredientRoot.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var ingredient in ingredientRoot.EnumerateArray())
+            {
+                string type = ingredient.GetProperty("type").GetString() ?? "";
+                float basePrice = ingredient.GetProperty("base_price").GetSingle();
+                
+                if (Enum.TryParse<IngredientType>(type, out var ingredientType))
+                    ingredientBasePrices[ingredientType] = basePrice;
+            }
+        }
+
         // Load market config from JSON
         var marketJson = System.IO.File.ReadAllText("Content/Data/market.json");
         using var doc = JsonDocument.Parse(marketJson);
@@ -77,9 +96,39 @@ public class Game1 : Game
             elasticityCoefficient,
             dailyPressureDecay,
             beerBasePrices,
-            seasonModifiers);
+            seasonModifiers,
+            ingredientBasePrices);
 
         _contractSystem = new ContractSystem(_economyManager, _inventoryManager);
+        
+        // Load contracts from JSON and seed the system
+        try
+        {
+            var contractsJson = System.IO.File.ReadAllText("Content/Data/contracts.json");
+            using var contractsDoc = JsonDocument.Parse(contractsJson);
+            var contractsRoot = contractsDoc.RootElement;
+            
+            var contracts = new List<Contract>();
+            if (contractsRoot.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                int id = 0;
+                foreach (var contractElem in contractsRoot.EnumerateArray())
+                {
+                    string beerStyle = contractElem.GetProperty("beer_style").GetString() ?? "";
+                    float liters = contractElem.GetProperty("liters").GetSingle();
+                    int deadline = contractElem.GetProperty("deadline_days").GetInt32();
+                    float reward = contractElem.GetProperty("reward_money").GetSingle();
+                    float penalty = contractElem.GetProperty("penalty_reputation").GetSingle();
+                    
+                    contracts.Add(new Contract($"contract_{id++}", beerStyle, liters, deadline, reward, penalty));
+                }
+            }
+            _contractSystem.RefreshAvailable(contracts);
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"[Game1] Failed to load contracts: {ex.Message}");
+        }
 
         _font = Content.Load<SpriteFont>("Fonts/default");
         _hudPanel = new HudPanel(_economyManager, _inventoryManager, _font);

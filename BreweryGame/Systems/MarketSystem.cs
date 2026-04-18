@@ -13,6 +13,7 @@ public class MarketSystem
     private readonly float _dailyPressureDecay;
     private readonly Dictionary<string, float> _beerBasePrices;
     private readonly Dictionary<string, Dictionary<string, float>> _seasonModifiers;
+    private readonly Dictionary<IngredientType, float> _ingredientBasePrices;
 
     private readonly Dictionary<IngredientType, float> _buyPressure = new();
     private readonly Dictionary<string, float> _sellPressure = new();
@@ -36,7 +37,8 @@ public class MarketSystem
         float elasticityCoefficient,
         float dailyPressureDecay,
         Dictionary<string, float> beerBasePrices,
-        Dictionary<string, Dictionary<string, float>> seasonModifiers)
+        Dictionary<string, Dictionary<string, float>> seasonModifiers,
+        Dictionary<IngredientType, float>? ingredientBasePrices = null)
     {
         _saturationThreshold    = saturationThreshold;
         _saturationBaseDays     = saturationBaseDays;
@@ -44,12 +46,13 @@ public class MarketSystem
         _dailyPressureDecay     = dailyPressureDecay;
         _beerBasePrices         = beerBasePrices;
         _seasonModifiers        = seasonModifiers;
+        _ingredientBasePrices   = ingredientBasePrices ?? DefaultBaseBuyPrices;
     }
 
     // buyPrice = baseBuyPrice × seasonalModifier(ingredient, currentSeason) × (1 + buyPressure[ingredient])
     public float GetBuyPrice(IngredientType type)
     {
-        float basePrice = DefaultBaseBuyPrices.TryGetValue(type, out float bp) ? bp : 1.0f;
+        float basePrice = _ingredientBasePrices.TryGetValue(type, out float bp) ? bp : 1.0f;
         float seasonal  = GetSeasonalModifier(type);
         float pressure  = _buyPressure.TryGetValue(type, out float p) ? p : 0f;
         return basePrice * seasonal * (1f + pressure);

@@ -40,5 +40,6 @@
  <objectgroup id="4" name="Triggers">
   <object id="1" name="entrance_to_brewery" x="8" y="128" width="80" height="32"/>
   <object id="2" name="entrance_to_pub" x="392" y="128" width="80" height="32"/>
+  <object id="3" name="wejscie_do_miasta" x="100" y="144" width="200" height="16"/>
  </objectgroup>
 </map>

@@ -35,6 +35,7 @@ public class BreweryScene : IScene
     private readonly InventoryManager? _inventory;
     private readonly EconomyManager? _economy;
     private readonly MarketSystem? _market;
+    private readonly ContractSystem? _contracts;
 
     private TankManager? _tankManager;
     private InteractionManager? _interactionManager;
@@ -61,13 +62,14 @@ public class BreweryScene : IScene
 
     public BreweryScene(GraphicsDevice graphicsDevice, InputManager input,
         InventoryManager? inventory = null, EconomyManager? economy = null,
-        MarketSystem? market = null)
+        MarketSystem? market = null, ContractSystem? contracts = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
         _inventory = inventory;
         _economy = economy;
         _market = market;
+        _contracts = contracts;
         _cameraPosition = Vector2.Zero;
     }
 
@@ -143,7 +145,7 @@ public class BreweryScene : IScene
         _interactionManager.RegisterTrigger(
             "wyjscie_na_zewnatrz",
             onEnter: () => OnRequestSceneChange?.Invoke(
-                new ExteriorScene(_graphicsDevice, _input, _inventory, _economy, _market),
+                new ExteriorScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
                 new Vector2(200, 64) // spawn near brewery door in exterior
             )
         );
@@ -157,14 +159,6 @@ public class BreweryScene : IScene
 
         // Initialize camera centered on player
         UpdateCamera();
-
-        // Subscribe to trigger events for debugging
-        if (_collisionSystem != null)
-        {
-            _collisionSystem.OnTriggerEnter += (id) => Console.WriteLine($"[Trigger] Entered: {id}");
-            _collisionSystem.OnTriggerStay += (id) => Console.WriteLine($"[Trigger] Stayed in: {id}");
-            _collisionSystem.OnTriggerExit += (id) => Console.WriteLine($"[Trigger] Exited: {id}");
-        }
     }
 
     private void LoadTiledMap(string filePath)
