@@ -22,6 +22,7 @@ public class AdditivesPanel : IPanel
     private UIButton _skipButton;
 
     public bool IsOpen { get; private set; } = true;
+    public bool HandledClick { get; private set; }
 
     public AdditivesPanel(ITank tank, InventoryManager inventory, InputManager input, SpriteFont? font,
         int additivesRequired)

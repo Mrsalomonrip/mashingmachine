@@ -46,6 +46,20 @@ public class TankManager
                 TankRenderer.DrawState(spriteBatch, font, tb.GetBounds(), tb.State, tb.Name);
     }
 
+    public void DrawWaitingIndicators(SpriteBatch spriteBatch, SpriteFont? font)
+    {
+        foreach (var (tank, _) in _tanks)
+        {
+            if (tank is not TankBase tb || !tb.IsWaiting) continue;
+            var b = tb.GetBounds();
+            // Red pulsing "!" badge at top-right corner of the tank sprite
+            int bx = b.Right - 8;
+            int by = b.Top - 4;
+            if (font != null)
+                spriteBatch.DrawString(font, "!", new Vector2(bx, by), Color.Red);
+        }
+    }
+
     public void DrawProductFlow(SpriteBatch spriteBatch, Texture2D? pixel)
     {
         if (pixel == null)

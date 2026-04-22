@@ -24,6 +24,7 @@ public class Game1 : Game
 
     private HudPanel? _hudPanel;
     private SpriteFont? _font;
+    private BreweryLayout _breweryLayout = new();
 
     public Game1()
     {
@@ -135,7 +136,7 @@ public class Game1 : Game
 
         // Start at ExteriorScene to allow navigation to Brewery and Pub
         var scene = new ExteriorScene(GraphicsDevice, _inputManager,
-            _inventoryManager, _economyManager, _marketSystem, _contractSystem);
+            _inventoryManager, _economyManager, _marketSystem, _contractSystem, _breweryLayout);
         _sceneManager.SetScene(scene, Content);
     }
 

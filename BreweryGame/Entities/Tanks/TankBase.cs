@@ -25,10 +25,26 @@ public abstract class TankBase : ITank
     public string Contents { get; set; } = "";
     public float CurrentLiters { get; set; } = 0f;
     public bool AdditivesSkipped { get; set; } = false;
+    public bool IsWaiting { get; set; } = false;
 
     // Auto-advance timer
     private float _stateTimer = 0f;
-    private const float STATE_DURATION = 5f; // 5 seconds between state changes
+    private const float STATE_DURATION = 5f;
+
+    public float StateTimer   => _stateTimer;
+    public float StateProgress => (Product != ProductType.Empty && State != TankState.Empty && State != TankState.Cleaning)
+        ? Math.Clamp(_stateTimer / STATE_DURATION, 0f, 1f)
+        : 0f;
+
+    public void RestoreState(TankState state, ProductType product, string contents, float liters, float timer, bool additivesSkipped)
+    {
+        State            = state;
+        Product          = product;
+        Contents         = contents;
+        CurrentLiters    = liters;
+        _stateTimer      = timer;
+        AdditivesSkipped = additivesSkipped;
+    }
 
     protected TankBase(Vector2 position)
     {
@@ -37,10 +53,10 @@ public abstract class TankBase : ITank
 
     public virtual void AdvanceState()
     {
-        // Default implementation - can be overridden by subclasses
         int idx = Array.IndexOf(Cycle, State);
         State = Cycle[(idx + 1) % Cycle.Length];
-        _stateTimer = 0f; // Reset timer
+        _stateTimer = 0f;
+        IsWaiting = false;
         if (State == TankState.Empty)
         {
             Contents = "";
@@ -54,6 +70,7 @@ public abstract class TankBase : ITank
     {
         State = newState;
         _stateTimer = 0f;
+        IsWaiting = false;
         if (State == TankState.Empty)
         {
             Contents = "";
@@ -65,8 +82,8 @@ public abstract class TankBase : ITank
 
     public void Update(GameTime gameTime)
     {
-        // Only auto-advance if tank has content and is not in Empty or Cleaning state
-        if (Product != ProductType.Empty && State != TankState.Empty && State != TankState.Cleaning)
+        // Auto-advance only during active processing; Ready waits for ProcessFermentation to pull product
+        if (Product != ProductType.Empty && State != TankState.Empty && State != TankState.Cleaning && State != TankState.Ready)
         {
             _stateTimer += (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (_stateTimer >= STATE_DURATION)

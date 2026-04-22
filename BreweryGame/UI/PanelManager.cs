@@ -11,6 +11,7 @@ public class PanelManager
     private IPanel? _activePanel;
 
     public bool HasOpenPanel => _activePanel?.IsOpen ?? false;
+    public IPanel? ActivePanel => (_activePanel?.IsOpen ?? false) ? _activePanel : null;
 
     public PanelManager(InputManager input)
     {
