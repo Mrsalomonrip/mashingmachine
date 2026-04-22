@@ -5,7 +5,7 @@ public class EconomyManager
     public float Wallet { get; private set; }
     public float Reputation { get; private set; }
 
-    public EconomyManager(float startingWallet = 250f, float startingReputation = 50f)
+    public EconomyManager(float startingWallet = 1_000_000f, float startingReputation = 50f)
     {
         Wallet = startingWallet;
         Reputation = System.Math.Clamp(startingReputation, 0f, 100f);

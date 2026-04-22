@@ -1,3 +1,4 @@
+using System;
 using BreweryGame.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,6 +13,8 @@ namespace BreweryGame.UI;
 /// </summary>
 public class BreweryHudPanel
 {
+    public Action? OnBuildRequested;
+
     private readonly InputManager _input;
     private readonly SpriteFont? _font;
     private Texture2D? _pixel;
@@ -58,7 +61,7 @@ public class BreweryHudPanel
         if (!_input.IsBlocked)
         {
             if (_input.IsPressed(Keys.F1))
-                ShowStubMessage();
+                OnBuildRequested?.Invoke();
             else if (_input.IsPressed(Keys.F2))
                 ShowStubMessage();
             else if (_input.IsPressed(Keys.F3))
@@ -67,9 +70,11 @@ public class BreweryHudPanel
 
         // Check mouse clicks on buttons
         var mousePos = _input.MousePosition;
-        foreach (var button in _buttons)
+        if (_buttons[0].IsClicked(mousePos, _input))
+            OnBuildRequested?.Invoke();
+        for (int i = 1; i < _buttons.Length; i++)
         {
-            if (button.IsClicked(mousePos, _input))
+            if (_buttons[i].IsClicked(mousePos, _input))
                 ShowStubMessage();
         }
     }

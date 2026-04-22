@@ -53,6 +53,7 @@ public class ClientPanel : IPanel
     private const int RowH = 22;
 
     public bool IsOpen { get; private set; } = true;
+    public bool HandledClick { get; private set; }
 
     public ClientPanel(InventoryManager inventory, EconomyManager economy, MarketSystem market,
         ContractSystem contracts, InputManager input, SpriteFont? font)

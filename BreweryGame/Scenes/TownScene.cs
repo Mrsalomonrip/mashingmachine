@@ -56,9 +56,12 @@ public class TownScene : IScene
     // Interaction hint state
     private string? _activeHint;
 
+    private readonly BreweryLayout _breweryLayout;
+
     public TownScene(GraphicsDevice graphicsDevice, InputManager input,
         InventoryManager? inventory = null, EconomyManager? economy = null,
-        MarketSystem? market = null, ContractSystem? contracts = null)
+        MarketSystem? market = null, ContractSystem? contracts = null,
+        BreweryLayout? breweryLayout = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
@@ -66,6 +69,7 @@ public class TownScene : IScene
         _economy = economy;
         _market = market;
         _contracts = contracts;
+        _breweryLayout = breweryLayout ?? new BreweryLayout();
         _cameraPosition = Vector2.Zero;
     }
 
@@ -108,7 +112,7 @@ public class TownScene : IScene
         {
             case "wyjscie_z_miasta":
                 OnRequestSceneChange?.Invoke(
-                    new ExteriorScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
+                    new ExteriorScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts, _breweryLayout),
                     new Vector2(200, 100));
                 break;
 

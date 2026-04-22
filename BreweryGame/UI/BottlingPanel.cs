@@ -22,6 +22,7 @@ public class BottlingPanel : IPanel
     private UIButton _cancelButton;
 
     public bool IsOpen { get; private set; } = true;
+    public bool HandledClick { get; private set; }
 
     // 1 pack of Butelki = 12 bottles = enough for 12L
     private int BottlePacksNeeded => (int)Math.Ceiling(_tank.CurrentLiters / 12.0);

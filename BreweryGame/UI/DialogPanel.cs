@@ -13,6 +13,7 @@ public class DialogPanel : IPanel
     private Texture2D? _pixel;
 
     public bool IsOpen { get; private set; } = true;
+    public bool HandledClick { get; private set; }
 
     public DialogPanel(DialogManager dialogManager, InputManager input, SpriteFont font)
     {

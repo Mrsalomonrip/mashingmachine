@@ -51,6 +51,7 @@ public class ShopPanel : IPanel
     };
 
     public bool IsOpen { get; private set; } = true;
+    public bool HandledClick { get; private set; }
 
     public ShopPanel(InventoryManager inventory, EconomyManager economy, MarketSystem market,
         InputManager input, SpriteFont? font)

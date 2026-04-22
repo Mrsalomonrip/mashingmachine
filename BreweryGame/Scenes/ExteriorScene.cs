@@ -16,6 +16,7 @@ public class ExteriorScene : IScene
     private readonly EconomyManager? _economy;
     private readonly MarketSystem? _market;
     private readonly ContractSystem? _contracts;
+    private readonly BreweryLayout _breweryLayout;
     private Texture2D? _tileset;
     private Texture2D? _player;
     private Texture2D? _pixel;
@@ -33,7 +34,8 @@ public class ExteriorScene : IScene
 
     public ExteriorScene(GraphicsDevice graphicsDevice, InputManager input,
         InventoryManager? inventory = null, EconomyManager? economy = null,
-        MarketSystem? market = null, ContractSystem? contracts = null)
+        MarketSystem? market = null, ContractSystem? contracts = null,
+        BreweryLayout? breweryLayout = null)
     {
         _graphicsDevice = graphicsDevice;
         _input = input;
@@ -41,6 +43,7 @@ public class ExteriorScene : IScene
         _economy = economy;
         _market = market;
         _contracts = contracts;
+        _breweryLayout = breweryLayout ?? new BreweryLayout();
     }
 
     public void LoadContent(ContentManager content, Vector2? spawnPoint = null)
@@ -65,15 +68,15 @@ public class ExteriorScene : IScene
 
         if (_playerPos.X < 100 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(
-                new BreweryScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
-                new Vector2(240, 320));
+                new BreweryScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts, _breweryLayout),
+                new Vector2(224, 32));
 
         if (_playerPos.X > 360 && _playerPos.Y > 110 && _playerPos.Y < 150)
             OnRequestSceneChange?.Invoke(new PubScene(_graphicsDevice, _input), null);
 
         if (_playerPos.Y > 130 && _playerPos.X > 100 && _playerPos.X < 300)
             OnRequestSceneChange?.Invoke(
-                new TownScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts),
+                new TownScene(_graphicsDevice, _input, _inventory, _economy, _market, _contracts, _breweryLayout),
                 new Vector2(300, 40));
     }
 

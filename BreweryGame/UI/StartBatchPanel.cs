@@ -26,6 +26,7 @@ public class StartBatchPanel : IPanel
     private UIButton _cancelButton;
 
     public bool IsOpen { get; private set; } = true;
+    public bool HandledClick { get; private set; }
 
     public StartBatchPanel(ITank tank, InventoryManager inventory, InputManager input, SpriteFont? font,
         IReadOnlyList<RecipeData> recipes)
